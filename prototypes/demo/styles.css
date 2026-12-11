@@ -1,0 +1,227 @@
+/* Unified Demo shell — presentation chrome around the two existing apps.
+   Same red/gold/ivory identity as the prototypes. SAMPLE only. */
+:root {
+  --ink: #2b1b16;
+  --ink-soft: #6f5a4e;
+  --ink-faint: #97826f;
+  --anchor: #8f1d22;
+  --anchor-deep: #671318;
+  --amber: #c19a2e;
+  --paper: #f8f2e4;
+  --paper-deep: #efe3c8;
+  --surface: #fffdf6;
+  --line: #e7d7b4;
+  --line-strong: #cbb27f;
+  --good: #1c6b4a;
+  --good-bg: #e7f1e9;
+  --warn: #7c5410;
+  --warn-bg: #faf0d8;
+  --bad: #9c2b21;
+  --bad-bg: #f9eae6;
+  --radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+h1, h2, h3, p { margin: 0; }
+.icon { width: 18px; height: 18px; flex: 0 0 auto; }
+
+/* ---------- shell ---------- */
+.demo-shell {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-deep);
+}
+
+/* ---------- top navigation ---------- */
+.demo-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  flex-wrap: wrap;
+  padding: .55rem .9rem;
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(43, 27, 22, .03);
+  z-index: 2;
+}
+.demo-brand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; white-space: nowrap; }
+.demo-brand .mark {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: var(--anchor);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .95rem;
+}
+.brand-long { letter-spacing: -.01em; }
+.demo-label {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--warn);
+  background: var(--warn-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: .18rem .55rem;
+  white-space: nowrap;
+}
+
+/* segmented quick switch */
+.demo-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.demo-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: .38rem .85rem;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 36px;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+}
+.demo-switch button:hover { color: var(--ink); }
+.demo-switch button[aria-pressed="true"] { background: var(--anchor); color: #fff; }
+.demo-switch button:focus-visible { outline: 3px solid var(--anchor); outline-offset: 2px; }
+
+.demo-actions { margin-inline-start: auto; display: flex; align-items: center; gap: .45rem; }
+.demo-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 40px;
+  padding: .4rem .75rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.demo-action:hover { background: var(--paper); }
+.demo-action:focus-visible { outline: 3px solid var(--anchor); outline-offset: 2px; }
+.demo-action[aria-pressed="true"] { background: var(--paper); border-color: var(--anchor); color: var(--anchor); }
+
+/* ---------- content area ---------- */
+.demo-main { flex: 1 1 auto; min-height: 0; position: relative; }
+.demo-stage { position: absolute; inset: 0; }
+.demo-stage[hidden] { display: none; }
+.demo-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--paper);
+}
+.load-state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: .6rem;
+  justify-items: center;
+  padding: 1rem;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.load-state[hidden] { display: none; }
+.load-state a { color: var(--anchor); font-weight: 700; }
+.load-state .icon { width: 26px; height: 26px; color: var(--anchor); }
+
+/* ---------- footer / info indicator ---------- */
+.demo-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .32rem .9rem;
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
+  font-size: .72rem;
+  color: var(--ink-soft);
+  min-width: 0;
+}
+.demo-info { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; }
+.demo-info .icon { width: 14px; height: 14px; color: var(--anchor); }
+.demo-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-keys { white-space: nowrap; color: var(--ink-faint); }
+
+/* ---------- fullscreen presentation mode ---------- */
+.demo-shell:fullscreen { height: 100dvh; }
+.demo-shell.is-presenting .demo-footer { display: none; }
+.demo-shell.is-presenting .demo-label,
+.demo-shell.is-presenting .brand-long { display: none; }
+.demo-shell.is-presenting .demo-header { padding-block: .35rem; }
+.demo-shell.is-presenting .demo-switch button { min-height: 32px; padding-block: .3rem; }
+
+/* ---------- toast ---------- */
+.demo-toast {
+  position: fixed;
+  inset-inline: 50%;
+  inset-block-end: 3.2rem;
+  transform: translateX(-50%);
+  z-index: 100;
+  max-width: min(92vw, 32rem);
+  padding: .65rem .95rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: .9rem;
+  box-shadow: 0 12px 30px rgba(43, 27, 22, .25);
+}
+.demo-toast[hidden] { display: none; }
+.demo-toast.toast--good { background: var(--good); }
+.demo-toast.toast--bad { background: var(--bad); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .demo-keys { display: none; }
+}
+@media (max-width: 720px) {
+  .demo-header { gap: .45rem; padding: .45rem .55rem; }
+  .demo-label { display: none; }
+  .brand-long { display: none; }
+  .demo-switch button { padding-inline: .6rem; font-size: .82rem; }
+  .demo-action { padding-inline: .55rem; font-size: .82rem; }
+  .demo-footer { padding-inline: .55rem; font-size: .68rem; }
+}
+@media (max-width: 520px) {
+  .demo-action .action-text { display: none; }
+  .demo-switch { flex: 1 1 auto; justify-content: center; }
+  .demo-switch button { flex: 1 1 0; text-align: center; }
+  .demo-actions { margin-inline-start: 0; }
+  .demo-brand .mark { width: 30px; height: 30px; }
+}

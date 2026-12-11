@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Marketplace Lending Portal — Demo Launcher (SAMPLE)</title>
+    <style>
+      :root {
+        --ink: #2b1b16;
+        --ink-soft: #6f5a4e;
+        --anchor: #8f1d22;
+        --anchor-deep: #671318;
+        --gold: #c19a2e;
+        --paper: #f8f2e4;
+        --paper-deep: #efe3c8;
+        --surface: #fffdf6;
+        --line: #e7d7b4;
+        --line-strong: #cbb27f;
+        --good: #1c6b4a;
+        --good-bg: #e7f1e9;
+        --warn: #7c5410;
+        --warn-bg: #faf0d8;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      h1, h2, h3, p { margin-top: 0; }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+      .header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: .7rem; font-weight: 700; font-size: 1.15rem; }
+      .mark { width: 40px; height: 40px; border-radius: 10px; background: var(--anchor); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+      .tag { font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--warn); background: var(--warn-bg); border: 1px solid #e3cb96; border-radius: 999px; padding: .25rem .65rem; white-space: nowrap; }
+      .hero { padding: 2rem 0 1rem; max-width: 760px; }
+      .hero h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: .4rem; letter-spacing: -.01em; }
+      .hero p { color: var(--ink-soft); font-size: 1.02rem; margin-bottom: 0; }
+      .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.15rem; min-width: 0; }
+      .card h2 { font-size: 1.02rem; margin-bottom: .7rem; }
+      .card h3 { font-size: .92rem; margin: .9rem 0 .4rem; }
+      .small { font-size: .875rem; color: var(--ink-soft); }
+      .tiny { font-size: .78rem; color: var(--ink-soft); }
+      .wide { grid-column: 1 / -1; }
+      .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1rem; border-radius: 11px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+      .btn:hover { background: var(--paper-deep); }
+      .btn-primary { background: var(--anchor); border-color: var(--anchor); color: #fff; }
+      .btn-primary:hover { background: var(--anchor-deep); }
+      pre { background: var(--ink); color: #f6ecd6; padding: .8rem .95rem; border-radius: 10px; overflow-x: auto; font-size: .82rem; line-height: 1.6; margin: 0 0 .5rem; }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .copy { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 8px; padding: .15rem .55rem; font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+      .copy:hover { background: var(--paper); }
+      .copy.done { background: var(--good-bg); border-color: #a9d0b6; color: var(--good); }
+      table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+      th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+      tr:last-child td { border-bottom: 0; }
+      td code, th code { font-size: .82rem; }
+      .pill { display: inline-flex; border-radius: 999px; padding: .12rem .55rem; font-size: .74rem; font-weight: 700; border: 1px solid var(--line-strong); white-space: nowrap; }
+      .pill-good { color: var(--good); background: var(--good-bg); border-color: #a9d0b6; }
+      .pill-warn { color: var(--warn); background: var(--warn-bg); border-color: #e3cb96; }
+      .modules { display: grid; gap: .45rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+      .module { border: 1px solid var(--line); border-radius: 10px; padding: .5rem .65rem; min-width: 0; }
+      .module strong { display: block; font-size: .86rem; }
+      .module span { font-size: .78rem; color: var(--ink-soft); }
+      .refs { display: flex; flex-wrap: wrap; gap: .35rem; }
+      .ref { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; border: 1px solid var(--line-strong); border-radius: 999px; padding: .1rem .55rem; background: var(--paper); }
+      ol { margin: 0; padding-left: 1.15rem; }
+      li { margin-bottom: .5rem; }
+      li:last-child { margin-bottom: 0; }
+      a { color: var(--anchor); }
+      .links { display: grid; gap: .35rem; }
+      .footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+      @media (max-width: 640px) {
+        .wrap { padding: 1rem .9rem 2rem; }
+        .card { padding: .9rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="header">
+        <span class="brand"><span class="mark" aria-hidden="true">M</span> Marketplace Lending</span>
+        <span class="tag">SAMPLE · demo environment</span>
+      </header>
+
+      <section class="hero">
+        <h1>Lending portal demo launcher</h1>
+        <p>
+          A fictional lending company and multipurpose cooperative running the full lending lifecycle:
+          borrower intake, KYC, cash loans, appliance installments, multi-level approvals, disbursement,
+          payments, collections, complaints, privacy requests, reports and audit.
+        </p>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Start the portal</h2>
+          <p class="small">Run both services from the project folder
+            <code>philippine-lending-marketplace</code>:</p>
+          <pre id="cmd-api">npm.cmd --workspace @ph-marketplace/api run start:dev</pre>
+          <pre id="cmd-web">npm.cmd --workspace @ph-marketplace/admin-web run dev</pre>
+          <div class="actions">
+            <a class="btn btn-primary" href="http://127.0.0.1:5173" target="_blank" rel="noreferrer">Open portal →</a>
+            <a class="btn" href="http://127.0.0.1:4000/api/v1/health" target="_blank" rel="noreferrer">API health</a>
+          </div>
+          <p class="tiny">Portal: <code>http://127.0.0.1:5173</code> · API: <code>http://127.0.0.1:4000/api/v1</code>.
+            Everything runs in an in-memory sandbox; no real payment gateway or database is connected.</p>
+        </section>
+
+        <section class="card">
+          <h2>Demo sign-in</h2>
+          <p class="small">Every sample employee uses the password <code>Demo123!</code>. The Foundation Admin
+            (<code>admin</code> / <code>Admin123!</code>) keeps the original sandbox accounts.</p>
+          <table>
+            <thead><tr><th>Username</th><th>Role</th><th>Employee</th></tr></thead>
+            <tbody>
+              <tr><td><code>superadmin</code></td><td>Super Administrator</td><td>Sofia Ramirez</td></tr>
+              <tr><td><code>sysadmin</code></td><td>System Administrator</td><td>Marco Villanueva</td></tr>
+              <tr><td><code>branchmanager</code></td><td>Branch Manager</td><td>Bianca Santos</td></tr>
+              <tr><td><code>loanofficer</code></td><td>Loan Officer</td><td>Paolo Reyes</td></tr>
+              <tr><td><code>investigator</code></td><td>Credit Investigator</td><td>Elena Garcia</td></tr>
+              <tr><td><code>kycofficer</code></td><td>KYC Officer</td><td>Kristine Bautista</td></tr>
+              <tr><td><code>analyst</code></td><td>Credit Analyst</td><td>Rafael Mendoza</td></tr>
+              <tr><td><code>seniorapprover</code></td><td>Senior Approver</td><td>Camila Torres</td></tr>
+              <tr><td><code>cashier</code></td><td>Cashier</td><td>Jasmine Lim</td></tr>
+              <tr><td><code>collector</code></td><td>Collection Officer</td><td>Dennis Aquino</td></tr>
+              <tr><td><code>auditor</code></td><td>Auditor</td><td>Victor Tan</td></tr>
+              <tr><td><code>dpo</code></td><td>Data Protection Officer</td><td>Data Protection Officer</td></tr>
+            </tbody>
+          </table>
+          <p class="tiny" style="margin-top:.6rem; margin-bottom:0">Switch employees instantly from
+            <strong>Access Control → Demo user switcher</strong> inside the portal.</p>
+        </section>
+
+        <section class="card wide">
+          <h2>Modules in the demo</h2>
+          <div class="modules">
+            <div class="module"><strong>Dashboard</strong><span>KPIs, chart series, recent activity, pending tasks, filters</span></div>
+            <div class="module"><strong>Applications</strong><span>Legacy application queue and frozen disclosures</span></div>
+            <div class="module"><strong>KYC Documents</strong><span>Document verification, rejection and resubmission</span></div>
+            <div class="module"><strong>Loans</strong><span>Loan accounts, balances and repayment schedules</span></div>
+            <div class="module"><strong>Payments</strong><span>Receipts, duplicate blocking and authorized reversals</span></div>
+            <div class="module"><strong>Collections</strong><span>Indicators, promise to pay, escalation, contact timeline</span></div>
+            <div class="module"><strong>Complaints</strong><span>Acknowledgement, charge suspension, resolution</span></div>
+            <div class="module"><strong>Privacy</strong><span>Data-subject requests and breach incidents</span></div>
+            <div class="module"><strong>Reports</strong><span>21 reports, filters, CSV export and print</span></div>
+            <div class="module"><strong>Users</strong><span>Employee accounts, roles, sessions and activity</span></div>
+            <div class="module"><strong>Settings</strong><span>Organization, lending, workflow, payment and notification config</span></div>
+            <div class="module"><strong>Access Control</strong><span>Role matrix, authority policies, demo switcher and reset</span></div>
+            <div class="module"><strong>Workflow</strong><span>Cash and installment lifecycles with approval limits</span></div>
+            <div class="module"><strong>Audit Trail</strong><span>Every action recorded with actor, record and metadata</span></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Sample applications</h2>
+          <p class="small">Seeded references stay consistent across Applications, Workflow, KYC, Loans, Payments and Collections:</p>
+          <div class="refs">
+            <span class="ref">CL-2026-001</span><span class="ref">CL-2026-002</span><span class="ref">CL-2026-003</span>
+            <span class="ref">CL-2026-008</span><span class="ref">CL-2026-010</span>
+            <span class="ref">AF-2026-001</span><span class="ref">AF-2026-002</span><span class="ref">AF-2026-003</span>
+            <span class="ref">AF-2026-004</span><span class="ref">AF-2026-005</span>
+            <span class="ref">CL-2026-101</span><span class="ref">AF-2026-103</span>
+          </div>
+          <h3>Authority limits (SAMPLE)</h3>
+          <p class="small" style="margin-bottom:0">Cash loans: Branch Manager ≤ ₱50,000 · Senior Approver ≤ ₱100,000.
+            Installments: Branch Manager ≤ ₱30,000 financed · Senior Approver above.</p>
+        </section>
+
+        <section class="card">
+          <h2>Guided scenarios</h2>
+          <ol class="small">
+            <li><strong>Successful cash loan</strong> — create, submit, investigate, recommend, approve, disburse, pay.</li>
+            <li><strong>Appliance installment</strong> — Samsung TV ₱35,000, 20% down, approve, down payment, release.</li>
+            <li><strong>Rejected application</strong> — unfavorable findings, required rejection reason, report entry.</li>
+            <li><strong>Overdue collection</strong> — assign, log attempts, promise to pay, partial payment, escalate.</li>
+            <li><strong>Customer complaint</strong> — register, investigate, resolve, close with full history.</li>
+          </ol>
+          <p class="tiny" style="margin-top:.6rem; margin-bottom:0">Full walkthrough:
+            <a href="../../docs/Demo-Environment.md">../../docs/Demo-Environment.md</a></p>
+        </section>
+
+        <section class="card">
+          <h2>Project links</h2>
+          <div class="links small">
+            <a href="../../">philippine-lending-marketplace (project root)</a>
+            <a href="../../apps/admin-web">apps/admin-web (portal)</a>
+            <a href="../../apps/api">apps/api (backend)</a>
+            <a href="../../docs">docs (design, regulatory, WBS, decision log)</a>
+            <a href="../../docs/Demo-Environment.md">Demo environment guide</a>
+            <a href="../../docs/User-Access-Management-Proposal.md">User access management proposal</a>
+          </div>
+          <p class="tiny" style="margin-top:.7rem; margin-bottom:0">Links open in your browser when this file is opened locally.</p>
+        </section>
+
+        <section class="card">
+          <h2>Demo reset</h2>
+          <p class="small">After experimenting, restore the original sample dataset from
+            <strong>Access Control → Reset demo data</strong> (requires <code>settings:manage</code>, e.g. <code>sysadmin</code>).
+            It restores applications, loans, payments, collections, complaints, privacy requests, roles and assignments,
+            keeps your session signed in, and preserves the application code and system configuration.</p>
+          <p class="tiny" style="margin-bottom:0">Every record is fictional and labeled SAMPLE. No real personal identity documents,
+            financial accounts, payment gateways or production data are involved.</p>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span class="tiny">Marketplace Lending Portal · demonstration environment</span>
+        <span class="tiny">SAMPLE data · <span id="year"></span></span>
+      </footer>
+    </div>
+    <script>
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+      for (const id of ['cmd-api', 'cmd-web']) {
+        const pre = document.getElementById(id);
+        const button = document.createElement('button');
+        button.className = 'copy';
+        button.type = 'button';
+        button.textContent = 'Copy';
+        button.style.marginTop = '.35rem';
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.textContent);
+            button.textContent = 'Copied';
+            button.classList.add('done');
+            setTimeout(() => { button.textContent = 'Copy'; button.classList.remove('done'); }, 1500);
+          } catch {
+            button.textContent = 'Select the text above';
+          }
+        });
+        pre.insertAdjacentElement('afterend', button);
+      }
+    </script>
+  </body>
+</html>

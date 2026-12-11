@@ -1,0 +1,228 @@
+// Philippine Lending Marketplace — initial Prisma schema (M5 foundation slice).
+// Migration-ready design artifact from docs/Database-Design.md §2.1–2.2/2.6 (core tables).
+// The API currently runs on the sandbox in-memory store; `prisma generate`/migrate
+// land with database provisioning (DATABASE_URL) — see apps/api/README.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EntityType {
+  lending_company
+  financing_company
+  cooperative
+}
+
+enum EntityStatus {
+  sandbox
+  active
+  suspended
+  deferred
+}
+
+enum Regulator {
+  SEC
+  CDA
+}
+
+enum LicenseStatus {
+  sandbox_only
+  not_registered
+  active
+  suspended
+  revoked
+}
+
+enum OlpStatus {
+  sandbox_only
+  registered
+  delisted
+  retired
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+model Organization {
+  id              String       @id @default(uuid())
+  legalName       String       @map("legal_name")
+  type            EntityType
+  status          EntityStatus @default(sandbox)
+  timezone        String       @default("Asia/Manila")
+  complaintsEmail String?      @map("complaints_email")
+  supportPhone    String?      @map("support_phone")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  licenses       EntityLicense[]
+  olps           OlpRegistration[]
+  userEntityRoles UserEntityRole[]
+  approvalLimits ApprovalLimit[]
+  auditLogs      AuditLog[]
+
+  @@map("organizations")
+}
+
+model EntityLicense {
+  id                  String        @id @default(uuid())
+  entityId            String        @map("entity_id")
+  organization        Organization  @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  regulator           Regulator
+  registrationNumber  String        @map("registration_number")
+  certificateNumber   String        @map("certificate_number")
+  capitalTierPeso     Decimal?      @map("capital_tier_peso") @db.Decimal(19, 4)
+  status              LicenseStatus @default(sandbox_only)
+  effectiveAt         DateTime?     @map("effective_at")
+  expiresAt           DateTime?     @map("expires_at")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  @@unique([entityId, regulator])
+  @@map("entity_licenses")
+}
+
+model OlpRegistration {
+  id             String    @id @default(uuid())
+  entityId       String    @map("entity_id")
+  organization   Organization @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  brandName      String    @map("brand_name")
+  appId          String?   @map("app_id")
+  domains        String[]
+  storeLinks     String[]  @map("store_links")
+  disclosureDate DateTime  @map("disclosure_date")
+  lockInEndsAt   DateTime  @map("lock_in_ends_at")
+  status         OlpStatus @default(sandbox_only)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@unique([entityId, brandName])
+  @@index([entityId])
+  @@map("olp_registrations")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String?   @unique
+  mobile        String?   @unique
+  displayName   String    @map("display_name")
+  passwordHash  String?   @map("password_hash")
+  totpSecret    String?   @map("totp_secret")
+  totpEnabledAt DateTime? @map("totp_enabled_at")
+  status        UserStatus @default(active)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  entityRoles UserEntityRole[]
+  sessions    UserSession[]
+
+  @@map("users")
+}
+
+model Role {
+  id   String @id @default(uuid())
+  code String @unique
+  name String
+
+  permissions   RolePermission[]
+  entityRoles   UserEntityRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String @id @default(uuid())
+  code        String @unique
+  description String
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String     @map("permission_id")
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserEntityRole {
+  id           String       @id @default(uuid())
+  userId       String       @map("user_id")
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entityId     String       @map("entity_id")
+  organization Organization @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  roleId       String       @map("role_id")
+  role         Role         @relation(fields: [roleId], references: [id])
+  branchId     String?      @map("branch_id")
+
+  @@unique([userId, entityId, roleId])
+  @@index([entityId])
+  @@map("user_entity_roles")
+}
+
+model ApprovalLimit {
+  id                      String       @id @default(uuid())
+  entityId                String       @map("entity_id")
+  organization            Organization @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  roleCode                String       @map("role_code")
+  maxAmountPeso           Decimal      @map("max_amount_peso") @db.Decimal(19, 4)
+  coApprovalThresholdPeso Decimal?     @map("co_approval_threshold_peso") @db.Decimal(19, 4)
+
+  @@unique([entityId, roleCode])
+  @@map("approval_limits")
+}
+
+model UserSession {
+  id                String    @id @default(uuid())
+  userId            String    @map("user_id")
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash  String    @unique @map("refresh_token_hash")
+  expiresAt         DateTime  @map("expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+  rotatedFromId     String?   @map("rotated_from_id")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+model OtpChallenge {
+  id         String    @id @default(uuid())
+  mobile     String
+  codeHash   String    @map("code_hash")
+  purpose    String    @default("login")
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([mobile, purpose])
+  @@map("otp_challenges")
+}
+
+model AuditLog {
+  id          String    @id @default(uuid())
+  entityId    String?   @map("entity_id")
+  organization Organization? @relation(fields: [entityId], references: [id], onDelete: SetNull)
+  actorUserId String?   @map("actor_user_id")
+  actorLabel  String    @map("actor_label")
+  action      String
+  recordType  String    @map("record_type")
+  recordId    String?   @map("record_id")
+  metadata    Json?
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([entityId, createdAt])
+  @@map("audit_logs")
+}
