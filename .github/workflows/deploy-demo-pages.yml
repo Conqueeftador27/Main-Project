@@ -31,7 +31,7 @@ jobs:
           mkdir -p _site
           cp -a prototypes/demo/. _site/
           rm -f _site/mobile-demo/CNAME
-          cp CNAME _site/CNAME
+          if [ -f CNAME ]; then cp CNAME _site/CNAME; fi
           touch _site/.nojekyll
           test -f _site/index.html
           test -f _site/mobile-demo/index.html

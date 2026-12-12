@@ -49,8 +49,10 @@ No `node_modules`, docs, `.env` files or secrets are copied.
 In the repository's **Settings → Pages**, set **Build and deployment → Source** to
 **GitHub Actions**. Push `main` (or run **Deploy unified demo to GitHub Pages**
 manually from the Actions tab). The workflow publishes `prototypes/demo/` at `/`,
-adds the root `CNAME` and `.nojekyll`, and excludes the copied borrower's different
-`CNAME`. The homepage is then the unified demo, not the repository README.
+adds `.nojekyll`, excludes the copied borrower's different `CNAME`, and includes
+the root `CNAME` only if it exists. Deleting the repository's root `CNAME` will
+not fail the build; set the custom domain in **Settings → Pages** if you want
+to serve it there. The homepage is then the unified demo, not the repository README.
 
 Check `/`, `/mobile-demo/index.html`, `/admin-portal/index.html`, and
 `/shared/demo-store.js` on the custom domain after the deployment completes.
