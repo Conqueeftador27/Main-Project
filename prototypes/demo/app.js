@@ -74,7 +74,7 @@
       if (loaded || !loadState || loadState.hidden) return;
       loadState.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>'
         + "<span>The app did not finish loading.</span>"
-        + '<a href="../' + (key === "borrower" ? "mobile-demo" : "admin-portal") + '/index.html" target="_blank" rel="noreferrer">Open it directly</a>';
+        + '<a href="' + (key === "borrower" ? "mobile-demo" : "admin-portal") + '/index.html" target="_blank" rel="noreferrer">Open it directly</a>';
     }, 12000);
   });
 

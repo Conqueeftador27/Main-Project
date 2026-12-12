@@ -1,6 +1,8 @@
 # Unified Demo (one browser tab)
 
-Presentation shell that runs the existing **Mobile Borrower Demo** and **Admin Portal** side by side in one tab. The two apps are not merged or duplicated: they load unchanged in same-origin iframes and keep sharing `prototypes/shared/demo-store.js`.
+Presentation shell that runs the existing **Mobile Borrower Demo** and **Admin Portal** side by side in one tab. The two apps load unchanged in same-origin iframes and keep sharing the demo data service.
+
+This folder is self-contained so it can be deployed on its own: `mobile-demo/`, `admin-portal/` and `shared/` are copies of `prototypes/mobile-demo/`, `prototypes/admin-portal/` and `prototypes/shared/`. When the source demos change, re-copy them here (see below).
 
 ## Run
 
@@ -11,7 +13,17 @@ npm run demo:dev
 
 Open **http://127.0.0.1:8080/prototypes/demo/**.
 
-The individual demos remain available at `/prototypes/mobile-demo/` and `/prototypes/admin-portal/`.
+The source demos remain available separately at `/prototypes/mobile-demo/` and `/prototypes/admin-portal/`.
+
+## Keeping the copies in sync
+
+`mobile-demo/`, `admin-portal/` and `shared/` here are deployment copies of the sources. Refresh them after changing the demos:
+
+```powershell
+robocopy prototypes/mobile-demo prototypes/demo/mobile-demo /E
+robocopy prototypes/admin-portal prototypes/demo/admin-portal /E
+robocopy prototypes/shared prototypes/demo/shared /E
+```
 
 ## Controls
 
@@ -24,7 +36,7 @@ The individual demos remain available at `/prototypes/mobile-demo/` and `/protot
 
 ## How the integration works
 
-- `index.html` embeds `../mobile-demo/index.html` and `../admin-portal/index.html` in iframes with **no sandbox restrictions**, so scripts, forms, dialogs and `localStorage` all work.
+- `index.html` embeds `mobile-demo/index.html` and `admin-portal/index.html` in iframes with **no sandbox restrictions**, so scripts, forms, dialogs and `localStorage` all work.
 - Both apps use the same origin, so the shared `DemoStore` data (`plm.demo.marketplace.v1`) and its `storage` + `BroadcastChannel` synchronization apply across the two iframes.
 - Switching toggles the `hidden` attribute on the stage sections; the browsing contexts (and their state) survive.
 - Reset calls `DemoStore.reset()` in the borrower iframe when reachable, falls back to clearing the storage key, removes the demo session, and reloads both frames. It never touches project files or production records.
