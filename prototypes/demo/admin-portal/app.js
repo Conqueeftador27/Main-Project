@@ -1011,10 +1011,12 @@ views.cashProductForm = () => {
           <label>Maximum amount (₱) <input name="maxAmount" type="number" min="0" step="any" required value="${p ? p.maxAmount : 50000}"></label>
           <label>Amount step (₱) <input name="step" type="number" min="100" step="100" value="${p ? p.step : 1000}"></label>
           <label>Repayment terms (months, comma separated) <input name="terms" value="${p ? p.terms.join(', ') : '3, 6, 9, 12'}" placeholder="3, 6, 9, 12"></label>
-          <label>Interest rate (% per month, SAMPLE) <input name="interestRate" type="number" min="0" step="0.01" value="${p ? p.interestRate : 2}"></label>
+          <label>Interest rate (% per month, SAMPLE) <input name="interestRate" type="number" min="0" step="0.01" aria-describedby="cash-cap-help cash-cap-preview" value="${p ? p.interestRate : 2}"></label>
           <label>Processing fee (%, SAMPLE) <input name="processingFee" type="number" min="0" step="0.01" value="${p ? p.processingFee : 1}"></label>
           <label class="check-line"><input name="active" type="checkbox" ${!p || p.active ? 'checked' : ''}> Active in the mobile marketplace</label>
         </div>
+        <p class="small" id="cash-cap-help">For eligible cash loans of ₱10,000 or less and up to 4 months, the borrower quote automatically lowers interest and fees to meet the SAMPLE SEC MC 14 limits. Other loans keep the saved product terms.</p>
+        <p class="notice notice--warn" id="cash-cap-preview" role="status" hidden></p>
         <div class="row-actions mt">
           <button class="btn btn--primary" type="submit">${p ? 'Save changes' : 'Create product'}</button>
           <button class="btn btn--ghost" type="button" data-nav="cashProducts">Cancel</button>
@@ -1211,6 +1213,8 @@ function render() {
   const builder = views[state.view] || views.dashboard;
   const app = document.getElementById('app');
   app.innerHTML = builder();
+  const cashForm = app.querySelector('form[data-form="cash-product"]');
+  if (cashForm) updateCashCapPreview(cashForm);
   renderNav();
   const rev = Store.getState().meta.revision;
   const revEl = document.getElementById('data-rev');
@@ -1401,6 +1405,29 @@ function handleAction(action, id) {
 /* ------------------------------------------------------------------ */
 /* Form handling                                                       */
 /* ------------------------------------------------------------------ */
+function updateCashCapPreview(form) {
+  const notice = form.querySelector('#cash-cap-preview');
+  const field = (name) => form.elements.namedItem(name).value;
+  const min = Number(field('minAmount'));
+  const max = Number(field('maxAmount'));
+  const rate = Number(field('interestRate'));
+  const fee = Number(field('processingFee'));
+  const months = field('terms').split(',').map((term) => Number(term.trim()))
+    .filter((term) => Number.isInteger(term) && term > 0 && term <= 4).sort((a, b) => a - b)[0];
+  const amount = Math.max(min, Math.min(max, 10000));
+  if (!Number.isFinite(amount) || amount <= 0 || min > max || amount > 10000 ||
+      !months || !Number.isFinite(rate) || rate < 0 || !Number.isFinite(fee) || fee < 0) {
+    notice.hidden = true;
+    notice.textContent = '';
+    return;
+  }
+  const preview = Store.quote(amount, months, rate, fee, 'cash');
+  notice.hidden = preview.adjustments.length === 0;
+  notice.textContent = preview.adjustments.length
+    ? `Covered SAMPLE preview (${fmt(amount)}, ${months} months): saved ${rate.toFixed(2)}%/mo + ${fee.toFixed(2)}% fee; borrower sees ${preview.ratePct.toFixed(2)}%/mo + ${preview.feePct.toFixed(2)}% fee. ${preview.adjustments.join(' ')} Saved product terms are not changed.`
+    : '';
+}
+
 function handleForm(form) {
   switch (form.dataset.form) {
     case 'cash-product': {
@@ -1481,6 +1508,13 @@ document.addEventListener('submit', (event) => {
 });
 
 document.addEventListener('input', (event) => {
+  const cashForm = event.target.closest('form[data-form="cash-product"]');
+  if (cashForm) {
+    const notice = cashForm.querySelector('#cash-cap-preview');
+    notice.hidden = true;
+    notice.textContent = '';
+    return;
+  }
   const dashFilter = event.target.closest('[data-dash-filter]');
   if (dashFilter && dashFilter.tagName === 'INPUT') {
     state.dash[dashFilter.dataset.dashFilter] = dashFilter.value;
@@ -1496,6 +1530,8 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
+  const cashForm = event.target.closest('form[data-form="cash-product"]');
+  if (cashForm) { updateCashCapPreview(cashForm); return; }
   const dashSelect = event.target.closest('select[data-dash-filter]');
   if (dashSelect) {
     state.dash[dashSelect.dataset.dashFilter] = dashSelect.value;
