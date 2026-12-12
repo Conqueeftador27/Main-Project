@@ -83,6 +83,28 @@ test("cash application freezes product pricing and prevents duplicates", () => {
   assert.equal(DemoStore.getApplication(app.id).totalPayable, app.totalPayable);
 });
 
+test("covered SAMPLE cash loans cap the quoted rate and fee and freeze adjusted terms", () => {
+  fresh();
+  const product = DemoStore.saveCashProduct({
+    name: "Capped test", minAmount: 1000, maxAmount: 20000, terms: [4, 6],
+    interestRate: 15, processingFee: 90, active: true
+  });
+  const q = DemoStore.quote(10000, 4, product.interestRate, product.processingFee, "cash");
+  assert.ok(q.ratePct <= 6 && q.ratePct < product.interestRate);
+  assert.ok(q.feePct < product.processingFee);
+  assert.ok(q.interest + q.fee <= 10000);
+  assert.equal(q.adjustments.length, 2);
+  const app = DemoStore.createCashApplication({
+    borrowerId: "BOR-0003", productId: product.id, amount: 10000, termMonths: 4, purpose: "Test"
+  });
+  assert.equal(app.productSnapshot.interestRate, q.ratePct);
+  assert.equal(app.productSnapshot.processingFee, q.feePct);
+  assert.equal(app.totalPayable, q.total);
+  const outside = DemoStore.quote(10000, 6, product.interestRate, product.processingFee, "cash");
+  assert.equal(outside.ratePct, 15);
+  assert.equal(outside.feePct, 90);
+});
+
 test("application status transitions are validated and admin actions audited", () => {
   fresh();
   const app = DemoStore.listApplications({ kind: "cash" })[0];

@@ -116,9 +116,9 @@ export class PricingService {
     return version;
   }
 
-  private computeSchedule(terms: ProductTermsVersionRecord, principal: Decimal, months: number): ScheduleRowRecord[] {
-    const rate = new Decimal(terms.nominalMonthlyRatePercent).div(100);
-    const feeTotal = round2(principal.mul(terms.feePercent).div(100));
+  private computeSchedule(terms: ProductTermsVersionRecord, principal: Decimal, months: number, ratePercent = new Decimal(terms.nominalMonthlyRatePercent), feePercent = new Decimal(terms.feePercent)): ScheduleRowRecord[] {
+    const rate = ratePercent.div(100);
+    const feeTotal = round2(principal.mul(feePercent).div(100));
     const rows: ScheduleRowRecord[] = [];
     let outstanding = principal;
     let principalPaid = new Decimal(0);
@@ -181,21 +181,62 @@ export class PricingService {
       throw new BadRequestException(`Term ${dto.months} months is not allowed for this product. Allowed: ${terms.allowedTermsMonths.join(', ')}.`);
     }
 
-    const schedule = this.computeSchedule(terms, principal, dto.months);
+    const covered = product.kind === 'cash' && principal.lessThanOrEqualTo(10000) && dto.months <= 4;
+    const adjustments: string[] = [];
+    let rate = new Decimal(terms.nominalMonthlyRatePercent);
+    let fee = new Decimal(terms.feePercent);
+    let penalty = new Decimal(terms.latePenaltyMonthlyPercent);
+    if (covered) {
+      if (rate.greaterThan(6)) {
+        adjustments.push(`Nominal interest capped from ${rate}%/mo to 6%/mo (SEC MC 14).`);
+        rate = new Decimal(6);
+      }
+      if (penalty.greaterThan(5)) {
+        adjustments.push(`Late penalty capped from ${penalty}%/mo to 5%/mo (SEC MC 14).`);
+        penalty = new Decimal(5);
+      }
+      const fits = (candidateRate: Decimal, candidateFee: Decimal) => {
+        const rows = this.computeSchedule(terms, principal, dto.months, candidateRate, candidateFee);
+        const charge = rows.reduce((sum, row) => sum.plus(row.interestDue).plus(row.feeDue), new Decimal(0));
+        return charge.lessThanOrEqualTo(principal) && new Decimal(this.solveEirMonthlyPercent(principal, rows)).lessThanOrEqualTo('11.9999');
+      };
+      // First reduce interest only if the interest schedule alone exceeds the EIR/cost ceiling.
+      if (!fits(rate, new Decimal(0))) {
+        let cents = rate.mul(100).floor().toNumber();
+        while (cents > 0 && !fits(new Decimal(cents).div(100), new Decimal(0))) cents -= 1;
+        const capped = new Decimal(cents).div(100);
+        adjustments.push(`Nominal interest capped from ${rate}%/mo to ${capped}%/mo to meet SEC MC 14 EIR/total-cost ceilings.`);
+        rate = capped;
+      }
+      if (!fits(rate, fee)) {
+        // Fee is percent of principal; search in 0.01% steps so the disclosed rate
+        // and rounded payment schedule are the exact values that passed the cap.
+        let lo = 0;
+        let hi = fee.mul(100).floor().toNumber();
+        while (lo < hi) {
+          const mid = Math.ceil((lo + hi) / 2);
+          if (fits(rate, new Decimal(mid).div(100))) lo = mid;
+          else hi = mid - 1;
+        }
+        const capped = new Decimal(lo).div(100);
+        adjustments.push(`Fee capped from ${fee}% to ${capped}% to meet SEC MC 14 EIR/total-cost ceilings.`);
+        fee = capped;
+      }
+    }
+    const schedule = this.computeSchedule(terms, principal, dto.months, rate, fee);
     const totalPayable = schedule.reduce((sum, row) => sum.plus(row.totalDue), new Decimal(0));
     const financeCharge = totalPayable.minus(principal);
     const eir = this.solveEirMonthlyPercent(principal, schedule);
-    const covered = product.kind === 'cash' && principal.lessThanOrEqualTo(10000) && dto.months <= 4;
     const violations: string[] = [];
     if (covered) {
-      if (new Decimal(terms.nominalMonthlyRatePercent).greaterThan(6)) {
-        violations.push(`Nominal interest ${terms.nominalMonthlyRatePercent}%/mo exceeds the 6%/mo ceiling (SEC MC 14).`);
+      if (rate.greaterThan(6)) {
+        violations.push(`Nominal interest ${rate}%/mo exceeds the 6%/mo ceiling (SEC MC 14).`);
       }
       if (new Decimal(eir).greaterThan(12)) {
         violations.push(`Effective interest ${eir}%/mo exceeds the 12%/mo ceiling (SEC MC 14).`);
       }
-      if (new Decimal(terms.latePenaltyMonthlyPercent).greaterThan(5)) {
-        violations.push(`Late penalty ${terms.latePenaltyMonthlyPercent}%/mo exceeds the 5%/mo ceiling (SEC MC 14).`);
+      if (penalty.greaterThan(5)) {
+        violations.push(`Late penalty ${penalty}%/mo exceeds the 5%/mo ceiling (SEC MC 14).`);
       }
       if (financeCharge.greaterThan(principal)) {
         violations.push('Finance charge exceeds 100% of the amount borrowed (SEC MC 14 total cost cap).');
@@ -211,9 +252,10 @@ export class PricingService {
       interestMethod: terms.interestMethod,
       amountPeso: money(principal),
       months: dto.months,
-      nirMonthlyPercent: terms.nominalMonthlyRatePercent,
+      nirMonthlyPercent: rate.toFixed(2),
       eirMonthlyPercent: eir,
-      feePercent: terms.feePercent,
+      feePercent: fee.toFixed(2),
+      latePenaltyMonthlyPercent: penalty.toFixed(2),
       financeChargePeso: money(financeCharge),
       totalPayablePeso: money(totalPayable),
       monthlyPaymentPeso: schedule[0]?.totalDue ?? '0.00',
@@ -224,7 +266,7 @@ export class PricingService {
           ? 'Unsecured general-purpose cash loan ≤ ₱10,000 and ≤ 4 months (SEC MC 14 s.2025).'
           : 'Outside SEC MC 14 coverage (amount, tenor, or secured/item product); RA 11765 responsible pricing and RA 3765 disclosure still apply.',
       },
-      caps: { allowed: violations.length === 0, violations },
+      caps: { allowed: violations.length === 0, violations, adjustments },
       sample: true,
     };
   }
@@ -245,6 +287,8 @@ export class PricingService {
       totalPayablePeso: q.totalPayablePeso,
       nirMonthlyPercent: q.nirMonthlyPercent,
       eirMonthlyPercent: q.eirMonthlyPercent,
+      feePercent: q.feePercent,
+      latePenaltyMonthlyPercent: q.latePenaltyMonthlyPercent,
       schedule: q.schedule,
     };
     const record: DisclosureRecord = {
@@ -259,6 +303,8 @@ export class PricingService {
       totalPayablePeso: q.totalPayablePeso,
       nirMonthlyPercent: q.nirMonthlyPercent,
       eirMonthlyPercent: q.eirMonthlyPercent,
+      feePercent: q.feePercent,
+      latePenaltyMonthlyPercent: q.latePenaltyMonthlyPercent,
       monthlyPaymentPeso: q.monthlyPaymentPeso,
       schedule: q.schedule,
       coverage: q.coverage,

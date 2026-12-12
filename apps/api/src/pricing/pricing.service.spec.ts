@@ -76,16 +76,40 @@ describe('PricingService (M7 sandbox engine)', () => {
     expect(q.totalPayablePeso).toBe('22600.00');
   });
 
-  it('hard-blocks MC 14 ceiling breaches for covered small loans', () => {
+  it('automatically caps covered small-loan interest and freezes the adjusted disclosure', () => {
     const { pricing } = makePricing();
     const productId = makeFlatProduct(pricing, 'pricey_test', 7, [4], 'outstanding_balance');
     const q = pricing.quote(borrower, { entityId: 'ent_sec_sample', productId, amountPeso: 10000, months: 4 });
     expect(q.coverage.covered).toBe(true);
-    expect(q.caps.allowed).toBe(false);
-    expect(q.caps.violations.join(' ')).toContain('Nominal interest');
-    expect(() =>
-      pricing.createDisclosure(borrower, { entityId: 'ent_sec_sample', productId, amountPeso: 10000, months: 4 }),
-    ).toThrow();
+    expect(q.caps.allowed).toBe(true);
+    expect(q.nirMonthlyPercent).toBe('6.00');
+    expect(q.caps.adjustments.join(' ')).toContain('Nominal interest capped');
+    const disclosure = pricing.createDisclosure(borrower, { entityId: 'ent_sec_sample', productId, amountPeso: 10000, months: 4 });
+    expect(disclosure.nirMonthlyPercent).toBe(q.nirMonthlyPercent);
+    expect(disclosure.caps.adjustments).toEqual(q.caps.adjustments);
+    expect(disclosure.schedule).toEqual(q.schedule);
+  });
+
+  it('caps fees, late penalty and flat interest to satisfy every covered ceiling', () => {
+    const { pricing, store } = makePricing();
+    const productId = makeFlatProduct(pricing, 'high_fee_test', 15, [4, 6], 'flat');
+    const version = store.productTermsVersions.find((row) => row.productId === productId)!;
+    version.feePercent = '90.00';
+    version.latePenaltyMonthlyPercent = '9.00';
+    const q = pricing.quote(borrower, { entityId: 'ent_sec_sample', productId, amountPeso: 10000, months: 4 });
+    expect(q.caps.allowed).toBe(true);
+    expect(Number(q.nirMonthlyPercent)).toBeLessThanOrEqual(6);
+    expect(Number(q.eirMonthlyPercent)).toBeLessThanOrEqual(12);
+    expect(Number(q.financeChargePeso)).toBeLessThanOrEqual(10000);
+    expect(q.latePenaltyMonthlyPercent).toBe('5.00');
+    expect(Number(q.feePercent)).toBeLessThan(90);
+    expect(q.caps.adjustments).toHaveLength(3);
+    expect(version.nominalMonthlyRatePercent).toBe('15.00'); // Product version remains unchanged.
+    const outside = pricing.quote(borrower, { entityId: 'ent_sec_sample', productId, amountPeso: 10000, months: 6 });
+    expect(outside.coverage.covered).toBe(false);
+    expect(outside.nirMonthlyPercent).toBe('15.00');
+    expect(outside.feePercent).toBe('90.00');
+    expect(outside.caps.adjustments).toHaveLength(0);
   });
 
   it('lists versions scoped to the product entity', () => {

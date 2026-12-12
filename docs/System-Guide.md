@@ -1,6 +1,6 @@
 # System Guide — Philippine Lending Marketplace
 
-**Last verified:** 2026-12-06 (M5 foundation slice: typecheck, tests, build, and live HTTP smoke all run)
+**Last verified:** 2026-12-13 (pricing capping tests, API build, and code maps run locally; live HTTP smoke not rerun)
 **Read this first in a new session**, then the relevant generated map — do not re-scan the repo.
 
 ## How the system fits together
@@ -19,11 +19,11 @@ One platform, two regulated entities (SEC company first; CDA cooperative deferre
 | `docs/` | Hand-written guides + Decision Log; `docs/generated/` holds script-generated maps |
 | `scripts/generate-code-maps.mjs` | Regenerates the maps below (`npm run maps` from repo root) |
 
-## Counts (from generator, 2026-12-06)
+## Counts (from generator, 2026-12-13)
 
-- API source files scanned: **71**
-- HTTP endpoints: **103** → `docs/generated/API-Endpoints.md`
-- Exported declarations: **165** → `docs/generated/Code-Map.md`
+- API source files scanned: **87**
+- HTTP endpoints: **157** → `docs/generated/API-Endpoints.md`
+- Exported declarations: **229** → `docs/generated/Code-Map.md`
 
 Re-run `npm run maps` after changing routes/controllers; update the counts above by hand in the same session.
 
@@ -45,7 +45,7 @@ Sandbox logins: `admin@example.com` / `Admin123!`, `borrower@example.com` / `Bor
 - **Server-side roles only.** Permissions come from store assignments (`user_entity_roles`), never from request bodies — DTOs have no role field and the validation pipe whitelists.
 - **Entity scope is enforced in services** (`assertEntityAccess`), after permission guards. One missed filter is a cross-entity leak.
 - **Sandbox store is in-memory** (`StoreService`): data resets on restart. Prisma client generation succeeds and `PrismaService` probes real connectivity when `DATABASE_URL` is set, but migrations + replacing the in-memory store with Prisma queries wait for database provisioning — **no PostgreSQL/Docker/`DATABASE_URL` exists in the current dev environment** (checked 2026-12-06), so `/health` honestly reports `not_configured` until one is provided. Known exception: 4 high audit findings in Prisma's CLI/dev chain (`@prisma/config`/`effect`/`deepmerge-ts`), fixable only via the breaking Prisma 7 upgrade — scheduled with DB provisioning; runtime client path is unaffected. The initial migration SQL is generated + schema-validated (`prisma/migrations/20261206000000_init/`), and `npm run smoke` boots the built API for a 5-check HTTP pass (health/login/OTP/quote).
-- **Pricing engine** (`pricing` module): Decimal arithmetic, outstanding-balance default (flat configurable per version pending REG-D02), bisection-solved EIR, SEC MC 14 coverage classifier with hard blocks at quote **and** disclosure creation, frozen hashed disclosure statements with borrower acknowledgement. Seed terms are SAMPLE until D-06/REG-D03 are signed.
+- **Pricing engine** (`pricing` module): Decimal arithmetic, outstanding-balance default (flat configurable per version pending REG-D02), bisection-solved EIR. Covered SAMPLE cash quotes (≤ ₱10,000, ≤ 4 months) automatically lower nominal rate, fee and disclosed penalty when needed; the quote reports adjustments and disclosure freezes the adjusted schedule. Product versions remain unchanged and unsafe adjusted offers still block. Coverage does not yet distinguish secured/specific-purpose loans, and accrued penalties/100% lifetime cost are not enforced after booking — **not production-ready**. No credit-card or general-loan cap is assumed. Seed terms are SAMPLE until D-06/REG-D03 are signed.
 - **Applications** (`applications` module): draft → affordability (pass/fail + reason codes; fail auto-declines at submit with appeal path) → submission freezes a pricing disclosure → borrower acknowledgement gates approval → maker≠checker + approval-limit/co-approval enforcement. Status history is written on every transition.
 - **Loans/payments** (`loans`, `payments` modules): booking copies the frozen disclosure schedule; disbursement initiation goes through the `PAYMENT_PROVIDER` adapter (sandbox default; `paymongo` = Transfers V2 client with InstaPay ≤₱50k / PesoNet routing — live keys untested until contracting); confirmation is maker≠checker **or** a signature-verified PayMongo webhook (HMAC over `timestamp.rawBody`, event-id deduped, `POST /loans/disbursements/webhook/paymongo` — needs `PAYMONGO_WEBHOOK_SECRET` and raw-body enabled in `main.ts`); payment intents are idempotency-keyed, hosted checkout sessions are created via the same provider adapter (`POST /payments/:id/checkout-session`, sandbox placeholder URL until live keys), and `checkout_session.payment.paid` callbacks are signature-verified + event-deduped (`POST /payments/webhooks/paymongo`, shared allocation path), while webhook replays never double-post (allocations fee→interest→principal SAMPLE v1 pending D-07; reversal reopens the loan). A screenshot is never proof — only verified provider results allocate.
 - **Notifications** (`notifications` module): in-app inbox records created on application submit/approve/reject, loan disbursement, and verified payments; own-only list/read/read-all endpoints feed the borrower-web and mobile cards.

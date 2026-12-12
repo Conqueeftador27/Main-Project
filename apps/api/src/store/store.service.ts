@@ -323,10 +323,12 @@ export interface DisclosureRecord {
   totalPayablePeso: string;
   nirMonthlyPercent: string;
   eirMonthlyPercent: string;
+  feePercent?: string;
+  latePenaltyMonthlyPercent?: string;
   monthlyPaymentPeso: string;
   schedule: ScheduleRowRecord[];
   coverage: { covered: boolean; reason: string };
-  caps: { allowed: boolean; violations: string[] };
+  caps: { allowed: boolean; violations: string[]; adjustments?: string[] };
   contentHash: string;
   acknowledgedAt?: Date;
   createdAt: Date;

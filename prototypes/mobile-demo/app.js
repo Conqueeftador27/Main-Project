@@ -361,7 +361,7 @@
     var p = products[0] || null;
     var heroAmount = p ? clamp(20000, p.minAmount, p.maxAmount) : 0;
     var heroMonths = p ? (p.terms.indexOf(6) >= 0 ? 6 : p.terms[0]) : 0;
-    var c = p ? Store.quote(heroAmount, heroMonths, p.interestRate, p.processingFee) : null;
+    var c = p ? Store.quote(heroAmount, heroMonths, p.interestRate, p.processingFee, "cash") : null;
     var apps = myApps();
     var released = apps.filter(function (a) { return a.status === "released"; });
     var nextDue = null;
@@ -426,7 +426,7 @@
     if (S.calc.months === null) S.calc.months = p.terms.indexOf(6) >= 0 ? 6 : p.terms[0];
     if (S.calc.amount < p.minAmount || S.calc.amount > p.maxAmount) S.calc.amount = clamp(S.calc.amount, p.minAmount, p.maxAmount);
     if (p.terms.indexOf(S.calc.months) < 0) S.calc.months = p.terms[0];
-    var c = Store.quote(S.calc.amount, S.calc.months, p.interestRate, p.processingFee);
+    var c = Store.quote(S.calc.amount, S.calc.months, p.interestRate, p.processingFee, "cash");
     var monthOpts = p.terms.map(function (m) { return '<option value="' + m + '"' + (m === S.calc.months ? " selected" : "") + ">" + m + " months</option>"; }).join("");
     return '<div class="view">' + backAppbar(p.name, "products") + sampleTag() +
       '<p class="lede">' + esc(p.description) + "</p>" +
@@ -436,7 +436,9 @@
       '<p class="hint" id="calc-range-hint">Range ' + fmt(p.minAmount) + " to " + fmt(p.maxAmount) + ". SAMPLE slider for the demo.</p></div>" +
       '<div class="field"><label for="calc-months">Repayment term</label><select id="calc-months" name="months">' + monthOpts + "</select></div>" +
       "</form>" +
-      '<section class="card" aria-label="Cost preview"><h3>Cost preview — estimate only</h3><div id="calc-breakdown">' + calcBoxHtml(c) + "</div></section>" +
+       '<section class="card" aria-label="Cost preview"><h3>Cost preview — estimate only</h3><div id="calc-breakdown">' + calcBoxHtml(c) + "</div>" +
+       '<p class="hint" id="cap-note" role="status">' +
+       (c.adjustments.length ? 'SEC MC 14 SAMPLE cap applied: ' + esc(c.adjustments.join(" ")) + " Final terms require review." : "") + "</p></section>" +
       alertBox("warn", "This is an <strong>estimate on SAMPLE rates</strong>, not an offer. Your final offer (if approved) will restate every charge before you accept.") +
       '<div class="spacer"></div><button type="button" class="btn btn-primary" id="calc-apply"' + (accountBlocked() ? " disabled" : "") + ">Apply for this loan</button>" +
       (accountBlocked() ? blockedNotice() : "") + "</div>";
@@ -444,7 +446,7 @@
   function vApply(step) {
     var b = me(), p = selectedCash();
     if (!b || !p) return vWelcome();
-    var c = Store.quote(S.calc.amount, S.calc.months, p.interestRate, p.processingFee);
+    var c = Store.quote(S.calc.amount, S.calc.months, p.interestRate, p.processingFee, "cash");
     if (step === 2) {
       return '<div class="view">' + backAppbar("Application — bank details", "apply1") + stepper(2, 2, "Application step 2 of 2") +
         (S.formError ? alertBox("bad", esc(S.formError)) : "") +
@@ -452,7 +454,8 @@
         '<div class="field"><label for="a-purpose">What is this loan for?</label><input id="a-purpose" name="purpose" type="text" value="' + esc(S.apply.purpose) + '"></div>' +
         '<div class="field"><label for="a-account">Where should money go if approved?</label><select id="a-account" name="account"><option>GCash · ··0142</option><option>Maya · ··0142</option><option>Bank account · ··8821</option></select><p class="hint">SAMPLE options — real disbursement needs an activated payment partner.</p></div>' +
         '<section class="card" aria-label="Review your application cost"><h3>Review before you submit</h3>' +
-        kvRows([[esc(p.name), fmt(c.principal)], ["Term", c.months + " months"], ["Interest (SAMPLE)", fmt(c.interest)], ["Fee (SAMPLE)", fmt(c.fee)], ["<strong>Total payable</strong>", fmt(c.total), "total"], ["Monthly", fmt(c.monthly)]]) + "</section>" +
+         kvRows([[esc(p.name), fmt(c.principal)], ["Term", c.months + " months"], ["Interest (SAMPLE)", fmt(c.interest)], ["Fee (SAMPLE)", fmt(c.fee)], ["<strong>Total payable</strong>", fmt(c.total), "total"], ["Monthly", fmt(c.monthly)]]) +
+         (c.adjustments.length ? '<p class="hint">SEC MC 14 SAMPLE cap applied: ' + esc(c.adjustments.join(" ")) + "</p>" : "") + "</section>" +
         '<div class="field"><label class="check-line"><input type="checkbox" id="a-ack" required> <span>I understand the total above is a <strong>SAMPLE estimate</strong>, approval is not guaranteed, and I must accept a final offer before any money is released.</span></label><p class="error" role="alert">Please tick to confirm you read the cost breakdown.</p></div>' +
         '<button type="submit" class="btn btn-primary">Submit application</button></form></div>';
     }
@@ -918,7 +921,10 @@
         S.calc.amount = parseInt(range.value, 10); S.calc.months = parseInt(sel.value, 10);
         var p = selectedCash();
         document.getElementById("calc-amount-label").textContent = fmt(S.calc.amount);
-        document.getElementById("calc-breakdown").innerHTML = calcBoxHtml(Store.quote(S.calc.amount, S.calc.months, p.interestRate, p.processingFee));
+         var preview = Store.quote(S.calc.amount, S.calc.months, p.interestRate, p.processingFee, "cash");
+         document.getElementById("calc-breakdown").innerHTML = calcBoxHtml(preview);
+         var capNote = document.getElementById("cap-note");
+         if (capNote) capNote.textContent = preview.adjustments.length ? "SEC MC 14 SAMPLE cap applied: " + preview.adjustments.join(" ") + " Final terms require review." : "";
       }
       range.addEventListener("input", upd); sel.addEventListener("change", upd);
       document.getElementById("calc-apply").addEventListener("click", function () {

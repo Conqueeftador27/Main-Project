@@ -232,11 +232,15 @@ Anti-circumvention is expressly prohibited: restructuring/repackaging to evade c
 sham guarantors, disguised charges. Sanctions escalate: ₱50,000 first offense; up to
 ₱1M and/or 60-day suspension second; revocation of CA and incorporation third.
 
-**System (REG-03):** every product/offer carries a `coverage_class`. For covered loans
-the engine hard-blocks any offer whose NIR, EIR, penalty or projected total cost breaches
-a ceiling, and blocks disbursement if charges accrue past the 100% total-cost cap.
-Anti-circumvention controls: same-borrower rapid repeat small loans and split-structure
-patterns are flagged for compliance review (§7.2). Loans outside the coverage box
+**System (REG-03):** the current SAMPLE quote engine treats cash loans ≤ ₱10,000
+and ≤ 4 months as covered, and automatically lowers nominal interest, fees and
+the disclosed late-penalty rate where necessary. It recomputes the rounded schedule,
+checks EIR and scheduled finance charges, and records the adjustments in the quote
+and frozen disclosure; an offer still blocks if the adjusted quote fails a ceiling.
+It does **not** yet classify secured/specific-purpose cash products, enforce the
+100% cap against penalties accrued after booking, or block disbursement based on
+accrued charges. Those controls, and anti-circumvention detection for repeat or
+split loans, remain required before production. Loans outside the coverage box
 (>₱10,000, >4 months, secured item loans) are **not** unregulated — RA 11765 responsible
 pricing, TILA disclosure and Civil Code unconscionability/usury doctrine still apply;
 the engine records why each loan is outside MC 14 coverage.

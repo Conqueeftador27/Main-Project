@@ -49,20 +49,56 @@
   /* ------------------------------------------------------------------ */
   /* Money: flat interest + processing fee (SAMPLE terms only)           */
   /* ------------------------------------------------------------------ */
-  function quote(principal, months, ratePct, feePct) {
+  function quote(principal, months, ratePct, feePct, kind) {
     principal = round2(requireNumber(principal, "Amount"));
     months = requireNumber(months, "Term");
+    var requestedRate = ratePct, requestedFee = feePct, adjustments = [];
+    if (kind === "cash" && principal <= 10000 && months <= 4) {
+      // SAMPLE flat-interest preview: use the same monthly IRR of scheduled
+      // payments that the API checks for covered small cash loans.
+      function fits(rate, fee) {
+        var payment = (principal + round2(principal * rate / 100 * months) + round2(principal * fee / 100)) / months;
+        function pv(monthlyRate) {
+          var sum = 0;
+          for (var i = 1; i <= months; i++) sum += payment / Math.pow(1 + monthlyRate, i);
+          return sum;
+        }
+        var lo = 0, hi = 1;
+        for (var j = 0; j < 60; j++) {
+          var mid = (lo + hi) / 2;
+          if (pv(mid) > principal) lo = mid; else hi = mid;
+        }
+        return (lo + hi) / 2 * 100 <= 11.9999 &&
+          round2(principal * rate / 100 * months) + round2(principal * fee / 100) <= principal;
+      }
+      ratePct = Math.min(ratePct, 6);
+      if (!fits(ratePct, 0)) {
+        var rateCents = Math.floor(ratePct * 100);
+        while (rateCents > 0 && !fits(rateCents / 100, 0)) rateCents--;
+        ratePct = rateCents / 100;
+      }
+      if (ratePct !== requestedRate) adjustments.push("Interest capped from " + requestedRate.toFixed(2) + "% to " + ratePct.toFixed(2) + "%/mo.");
+      if (!fits(ratePct, feePct)) {
+        var left = 0, right = Math.floor(feePct * 100);
+        while (left < right) {
+          var middle = Math.ceil((left + right) / 2);
+          if (fits(ratePct, middle / 100)) left = middle; else right = middle - 1;
+        }
+        feePct = left / 100;
+      }
+      if (feePct !== requestedFee) adjustments.push("Fee capped from " + requestedFee.toFixed(2) + "% to " + feePct.toFixed(2) + "%.");
+    }
     var interest = round2(principal * (ratePct / 100) * months);
     var fee = round2(principal * (feePct / 100));
     var total = round2(principal + interest + fee);
     var monthly = round2(total / months);
     return {
-      principal: principal, months: months, ratePct: ratePct, feePct: feePct,
+      principal: principal, months: months, ratePct: ratePct, feePct: feePct, adjustments: adjustments,
       interest: interest, fee: fee, total: total, monthly: monthly
     };
   }
-  function buildSchedule(principal, months, ratePct, feePct, startISO) {
-    var q = quote(principal, months, ratePct, feePct);
+  function buildSchedule(principal, months, ratePct, feePct, startISO, kind) {
+    var q = quote(principal, months, ratePct, feePct, kind);
     var rows = [], allocated = 0;
     for (var i = 1; i <= months; i++) {
       var amount = i === months ? round2(q.total - allocated) : q.monthly;
@@ -219,7 +255,7 @@
         : itemProducts.filter(function (p) { return p.id === o.productId; })[0];
       var amount = o.amount || product.price || product.minAmount;
       var startISO = o.createdAt;
-      var q = buildSchedule(amount, o.termMonths, product.interestRate, product.processingFee, startISO);
+      var q = buildSchedule(amount, o.termMonths, product.interestRate, product.processingFee, startISO, "cash");
       var app = {
         id: "APP-" + pad4(appCounter),
         borrowerId: o.borrowerId,
@@ -833,13 +869,13 @@
       }
       var months = Number(input.termMonths);
       if (product.terms.indexOf(months) < 0) fail("Choose one of the offered repayment terms.");
-      var q = buildSchedule(amount, months, product.interestRate, product.processingFee, nowISO());
+      var q = buildSchedule(amount, months, product.interestRate, product.processingFee, nowISO(), "cash");
       var app = {
         id: nextId(state, "application", "APP"),
         borrowerId: borrower.id, kind: "cash", productId: product.id,
         productSnapshot: {
           id: product.id, code: product.code, name: product.name,
-          interestRate: product.interestRate, processingFee: product.processingFee
+          interestRate: q.ratePct, processingFee: q.feePct
         },
         amount: q.principal, termMonths: months,
         purpose: String(input.purpose || "").trim(),
