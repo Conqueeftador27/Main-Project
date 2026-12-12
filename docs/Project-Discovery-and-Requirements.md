@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Date:** 2026-12-06
 **Status:** DRAFT for owner + counsel review — not approved, no production coding until the design + plan approval gate (see Decision-Log).
-**Basis:** owner decisions recorded in `Mobile-Prototype-Brief.md` §2 (2026-12-06); the two built prototypes (`prototypes/mobile-demo/`, `prototypes/admin-portal/`); `Regulatory-Design-and-Compliance.md` (REG-01…10, REG-D01…D11); carry-over analysis from `../philippine-digital-lending/docs/` (ported and adapted, not copied).
+**Basis:** owner decisions recorded in `Mobile-Prototype-Brief.md` §2 (2026-12-06); the two built prototypes (`prototypes/mobile-demo/`, `prototypes/admin-portal/`); `Regulatory-Design-and-Compliance.md` (REG-01…10, REG-D01…D11); carry-over analysis from `../references/philippine-digital-lending/docs/` (ported and adapted, not copied).
 **Standards read:** Index v1.7, Planning v1.0, Design & Architecture v1.2, Web & UX v1.2, Documentation v1.0, Permissions & Security v1.1, File Naming v1.0.
 
 ---

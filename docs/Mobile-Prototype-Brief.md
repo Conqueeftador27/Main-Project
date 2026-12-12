@@ -9,7 +9,7 @@ Web & UX v1.2 (§7), Documentation v1.0, Permissions & Security v1.1, File Namin
 **red and gold** (deep red anchor, gold accent, warm ivory neutrals) at owner's request
 2026-12-06. Flows, screens and scope unchanged; demo rebuilt to match (§7).
 **Changelog v1.0:** First issue for the new separate project. Scope expanded beyond the
-approved brief of `../philippine-digital-lending/` per owner decisions of 2026-12-06:
+approved brief of `../references/philippine-digital-lending/` per owner decisions of 2026-12-06:
 lender side (P2P cash funding + item marketplace) and item installment products added.
 
 ## 1. Who asked, why, and what already exists
@@ -22,9 +22,9 @@ lender side (P2P cash funding + item marketplace) and item installment products 
   production build. A prototype is **not** the production system: it holds no real
   personal or financial data and moves no money.
 - **Similar demos exist — not reused as bases:**
-  - `../lending-app/` (Northbridge) — finished generic USD prototype, untouched; only its
+  - `../references/lending-app/` (Northbridge) — finished generic USD prototype, untouched; only its
     lessons inform this brief (calculator, status guards, audit trail).
-  - `../philippine-digital-lending/` — previous canonical project (SEC lending company
+  - `../references/philippine-digital-lending/` — previous canonical project (SEC lending company
     only, borrower side, cash loans). Its approved Mobile-Prototype-Brief v1.0 covers a
     narrower scope. This new project supersedes that demo plan; the old project's documents
     remain valid as carry-over basis and are **not modified**.

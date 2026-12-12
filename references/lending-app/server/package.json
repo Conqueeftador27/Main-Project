@@ -1,0 +1,28 @@
+{
+  "name": "lending-app-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Northbridge Lending API — Express + PostgreSQL (in-memory demo store when DATABASE_URL is unset)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "seed": "node scripts/seed.js",
+    "migrate": "node scripts/migrate.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "northbridge-lending": "file:..",
+    "pg": "^8.13.1"
+  }
+}

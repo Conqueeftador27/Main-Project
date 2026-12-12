@@ -184,11 +184,11 @@
             <li><strong>Overdue collection</strong> — assign, log attempts, promise to pay, partial payment, escalate.</li>
             <li><strong>Customer complaint</strong> — register, investigate, resolve, close with full history.</li>
           </ol>
-          <p class="tiny" style="margin-top:.6rem; margin-bottom:0">Full walkthrough:
-            <a href="../../docs/Demo-Environment.md">../../docs/Demo-Environment.md</a></p>
+          <p class="tiny repo-only" style="margin-top:.6rem; margin-bottom:0">Full walkthrough:
+            <a href="../../docs/Demo-Environment.md">docs/Demo-Environment.md</a></p>
         </section>
 
-        <section class="card">
+        <section class="card repo-only">
           <h2>Project links</h2>
           <div class="links small">
             <a href="../../">philippine-lending-marketplace (project root)</a>
@@ -196,7 +196,6 @@
             <a href="../../apps/api">apps/api (backend)</a>
             <a href="../../docs">docs (design, regulatory, WBS, decision log)</a>
             <a href="../../docs/Demo-Environment.md">Demo environment guide</a>
-            <a href="../../docs/User-Access-Management-Proposal.md">User access management proposal</a>
           </div>
           <p class="tiny" style="margin-top:.7rem; margin-bottom:0">Links open in your browser when this file is opened locally.</p>
         </section>
@@ -219,6 +218,10 @@
     </div>
     <script>
       document.getElementById('year').textContent = String(new Date().getFullYear());
+      // Repo-only links (docs/, apps/, project root) exist only in the project folder,
+      // not in the deployed demo bundle - hide them when this page is not served locally.
+      const isLocal = location.protocol === 'file:' || ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+      if (!isLocal) document.querySelectorAll('.repo-only').forEach((el) => el.remove());
       for (const id of ['cmd-api', 'cmd-web']) {
         const pre = document.getElementById(id);
         const button = document.createElement('button');

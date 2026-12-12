@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Placeholder Lending (SAMPLE) — Mobile Prototype Demo</title>
+  <meta name="description" content="Phone-framed prototype demo for a Philippine digital lending borrower app. Sample data only — not a real offer.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="page-caption" aria-hidden="false">
+    <h1>Mobile prototype demo</h1>
+    <p>Phone-framed borrower flow. Sample data only — no account, payment, or provider is real.</p>
+  </div>
+
+  <main class="stage">
+    <div class="phone" aria-label="Phone-framed mobile prototype">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="sample-banner">
+        <strong>Sample demo</strong> - not a real offer &middot; Placeholder Lending
+      </div>
+
+      <div class="app-main" id="app-main">
+        <p class="visually-hidden" role="status" aria-live="polite" id="announcer"></p>
+
+        <!-- HOME (opens first) -->
+        <section class="screen" id="screen-home" aria-labelledby="home-title">
+          <div class="brandmark">
+            <span class="glyph" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            </span>
+            <span>
+              <span class="name">Placeholder Lending <span class="badge badge-sample">SAMPLE</span></span><br>
+              <span class="sub">Philippine digital lending prototype</span>
+            </span>
+          </div>
+
+          <div class="card hero">
+            <h1 id="home-title" tabindex="-1">Borrow with the full cost shown first.</h1>
+            <p class="muted">See the amount, fees, interest, and total you will pay — before you apply. This demo uses sample numbers only.</p>
+            <p><span class="badge badge-sample">Sample rates &mdash; not a real offer</span></p>
+          </div>
+
+          <div id="home-next-step"></div>
+
+          <div class="card">
+            <h3>Your setup</h3>
+            <div class="progress-wrap">
+              <p class="progress-label" id="setup-progress-label">Setup: 0 of 4 steps done</p>
+              <progress id="setup-progress" max="4" value="0" aria-describedby="setup-progress-label"></progress>
+            </div>
+            <p class="small muted" id="setup-progress-text">Create a sample account to start. You can leave and come back — your demo answers are kept on this device only.</p>
+            <div class="btn-row" id="home-auth-actions">
+              <button type="button" class="btn btn-secondary" data-go="register">Create sample account</button>
+              <button type="button" class="btn btn-secondary" data-go="login">Sign in (demo)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Sample products</h3>
+            <p class="muted small">Two example products for this demo. Real products need owner and counsel approval before any production use.</p>
+            <ul class="list-reset" style="margin-bottom:0">
+              <li>
+                <div class="row-head">
+                  <span><span class="title">Sample Salary Loan</span><br><span class="sub">&#8369;5,000&ndash;&#8369;50,000 &middot; 3&ndash;12 months</span></span>
+                  <span class="badge badge-sample">SAMPLE</span>
+                </div>
+              </li>
+              <li>
+                <div class="row-head">
+                  <span><span class="title">Sample Small Business Loan</span><br><span class="sub">&#8369;10,000&ndash;&#8369;100,000 &middot; 3&ndash;24 months</span></span>
+                  <span class="badge badge-sample">SAMPLE</span>
+                </div>
+              </li>
+            </ul>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" data-go="products">See sample products</button>
+              <button type="button" class="btn btn-secondary" data-go="calculator">Try the sample calculator</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- REGISTER -->
+        <section class="screen" id="screen-register" aria-labelledby="register-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="home" aria-label="Back to home">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="register-title" tabindex="-1">Create sample account</h2>
+          </div>
+          <p class="muted">Demo only. Do not enter real personal details or a real password here.</p>
+          <div class="progress-wrap">
+            <p class="progress-label">Setup: step 1 of 4 &mdash; account</p>
+            <progress max="4" value="1" aria-label="Setup step 1 of 4"></progress>
+          </div>
+
+          <form id="register-form" method="post" action="#register" novalidate>
+            <div class="field">
+              <label for="reg-name">Full name <span aria-hidden="true">*</span></label>
+              <input type="text" id="reg-name" name="name" autocomplete="name" required value="Maria Dela Cruz" aria-describedby="reg-name-hint">
+              <span class="hint" id="reg-name-hint">Sample name prefilled for the demo. You can change it.</span>
+              <span class="error-text" id="reg-name-error" hidden>Please enter your full name.</span>
+            </div>
+            <div class="field">
+              <label for="reg-mobile">Mobile number <span aria-hidden="true">*</span></label>
+              <input type="tel" id="reg-mobile" name="mobile" autocomplete="tel" inputmode="tel" required pattern="09[0-9]{9}" value="09170000001" aria-describedby="reg-mobile-hint reg-mobile-error">
+              <span class="hint" id="reg-mobile-hint">Philippine mobile, 11 digits starting with 09. Sample number shown.</span>
+              <span class="error-text" id="reg-mobile-error" hidden>Enter an 11-digit mobile number starting with 09.</span>
+            </div>
+            <div class="field">
+              <label for="reg-password">Password <span aria-hidden="true">*</span></label>
+              <input type="password" id="reg-password" name="password" autocomplete="new-password" minlength="8" required value="DemoPass123" aria-describedby="reg-password-hint reg-password-error">
+              <span class="hint" id="reg-password-hint">At least 8 characters. Demo only &mdash; use a dummy password.</span>
+              <span class="error-text" id="reg-password-error" hidden>Use at least 8 characters.</span>
+            </div>
+            <button type="submit" class="btn btn-primary">Send sample OTP</button>
+          </form>
+          <p class="small muted" style="margin-top:0.8rem">Already have a demo account? <button type="button" class="link-btn" data-go="login">Sign in</button></p>
+        </section>
+
+        <!-- OTP -->
+        <section class="screen" id="screen-otp" aria-labelledby="otp-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="register" aria-label="Back to registration">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="otp-title" tabindex="-1">Verify mobile number</h2>
+          </div>
+          <div class="notice notice-warn">
+            <p><strong>Simulated SMS (demo only):</strong> your sample code is <strong class="money">123456</strong>. In the real app a code would be sent by SMS and never shown on screen.</p>
+          </div>
+          <form id="otp-form" method="post" action="#otp" novalidate>
+            <div class="field">
+              <label for="otp-input">6-digit sample code <span aria-hidden="true">*</span></label>
+              <input type="text" id="otp-input" name="otp" autocomplete="one-time-code" inputmode="numeric" autocorrect="off" autocapitalize="none" spellcheck="false" required pattern="[0-9]{6}" maxlength="6" enterkeyhint="done" aria-describedby="otp-error">
+              <span class="error-text" id="otp-error" hidden role="alert">That code does not match. Try again &mdash; demo code is 123456.</span>
+            </div>
+            <p class="small muted" id="otp-attempts-text">You have limited tries in the real app to stop misuse.</p>
+            <button type="submit" class="btn btn-primary">Verify sample code</button>
+          </form>
+          <button type="button" class="link-btn" id="otp-resend">Resend sample code</button>
+        </section>
+
+        <!-- LOGIN -->
+        <section class="screen" id="screen-login" aria-labelledby="login-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="home" aria-label="Back to home">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="login-title" tabindex="-1">Sign in (demo)</h2>
+          </div>
+          <p class="muted">Simulated sign-in. No real account is checked.</p>
+          <form id="login-form" method="post" action="#login" novalidate>
+            <div class="field">
+              <label for="login-mobile">Mobile number <span aria-hidden="true">*</span></label>
+              <input type="tel" id="login-mobile" name="mobile" autocomplete="username" inputmode="tel" required pattern="09[0-9]{9}" value="09170000001" aria-describedby="login-mobile-error">
+              <span class="error-text" id="login-mobile-error" hidden>Enter an 11-digit mobile number starting with 09.</span>
+            </div>
+            <div class="field">
+              <label for="login-password">Password <span aria-hidden="true">*</span></label>
+              <input type="password" id="login-password" name="password" autocomplete="current-password" required value="DemoPass123" aria-describedby="login-error">
+              <span class="error-text" id="login-error" hidden>Please enter your demo password.</span>
+            </div>
+            <button type="submit" class="btn btn-primary">Sign in to demo</button>
+          </form>
+          <button type="button" class="link-btn" data-go="forgot">Forgot password? (demo)</button>
+        </section>
+
+        <!-- FORGOT -->
+        <section class="screen" id="screen-forgot" aria-labelledby="forgot-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="login" aria-label="Back to sign in">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="forgot-title" tabindex="-1">Reset password (demo)</h2>
+          </div>
+          <p class="muted">In the real app we would send a secure reset link or code. Here the button only shows where you would land.</p>
+          <form id="forgot-form" method="post" action="#forgot" novalidate>
+            <div class="field">
+              <label for="forgot-mobile">Mobile number <span aria-hidden="true">*</span></label>
+              <input type="tel" id="forgot-mobile" name="mobile" autocomplete="tel" inputmode="tel" required pattern="09[0-9]{9}" value="09170000001">
+            </div>
+            <button type="submit" class="btn btn-primary">Send demo reset code</button>
+          </form>
+          <div id="forgot-result" class="notice notice-ok" style="margin-top:1rem" hidden>
+            <p>Demo reset code sent (simulated). Go back to sign in and use the OTP demo flow.</p>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="screen" id="screen-profile" aria-labelledby="profile-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="home" aria-label="Back to home">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="profile-title" tabindex="-1">Your profile</h2>
+          </div>
+          <div class="progress-wrap">
+            <p class="progress-label">Setup: step 3 of 4 &mdash; profile</p>
+            <progress max="4" value="3" aria-label="Setup step 3 of 4"></progress>
+          </div>
+          <p class="muted">Sample details only. Your answers save on this device while you try the demo.</p>
+          <form id="profile-form" method="post" action="#profile" novalidate>
+            <div class="field">
+              <label for="profile-name">Full name <span aria-hidden="true">*</span></label>
+              <input type="text" id="profile-name" name="name" autocomplete="name" required value="Maria Dela Cruz">
+            </div>
+            <div class="field">
+              <label for="profile-address">Home address <span aria-hidden="true">*</span></label>
+              <textarea id="profile-address" name="address" autocomplete="street-address" required>Sample address, Manila (demo only)</textarea>
+            </div>
+            <fieldset>
+              <legend>Work type <span aria-hidden="true">*</span></legend>
+              <label class="radio-card">
+                <input type="radio" name="work-type" value="Salaried" checked>
+                <span><span class="rc-title">Salaried</span><span class="rc-sub">Works for an employer</span></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="work-type" value="Self-employed">
+                <span><span class="rc-title">Self-employed</span><span class="rc-sub">Freelance or own work</span></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="work-type" value="Small business owner">
+                <span><span class="rc-title">Small business owner</span><span class="rc-sub">Runs a small store or service</span></span>
+              </label>
+            </fieldset>
+            <div class="field">
+              <label for="profile-income">Monthly income (sample) <span aria-hidden="true">*</span></label>
+              <input type="text" id="profile-income" name="income" inputmode="decimal" required value="28000" aria-describedby="profile-income-hint">
+              <span class="hint" id="profile-income-hint">In pesos, for this demo only. Real eligibility rules are not decided yet.</span>
+            </div>
+            <button type="submit" class="btn btn-primary" enterkeyhint="next">Save profile and continue</button>
+          </form>
+        </section>
+
+        <!-- IDENTITY -->
+        <section class="screen" id="screen-identity" aria-labelledby="identity-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="home" aria-label="Back to home">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="identity-title" tabindex="-1">Identity documents</h2>
+          </div>
+          <div class="progress-wrap">
+            <p class="progress-label">Setup: step 4 of 4 &mdash; documents</p>
+            <progress max="4" value="4" aria-label="Setup step 4 of 4"></progress>
+          </div>
+          <div class="notice notice-neutral">
+            <p><strong>Simulated check:</strong> tapping the demo buttons below only changes the sample status on this page. No file is uploaded and no staff member sees anything.</p>
+          </div>
+
+          <div class="card">
+            <div class="doc-row">
+              <span><strong>Valid government ID</strong><br><span class="muted small">Accepted IDs and verification vendor are not decided yet.</span></span>
+              <span class="badge badge-warn badge-dot" id="doc-id-badge">Not started</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" data-doc-add="id">Add sample ID photo (demo)</button>
+              <button type="button" class="btn btn-secondary" data-doc-verify="id" hidden>Simulate staff verification</button>
+            </div>
+            <p class="small muted" id="doc-id-note" hidden></p>
+          </div>
+
+          <div class="card">
+            <div class="doc-row">
+              <span><strong>Proof of income</strong><br><span class="muted small">First sample is rejected to show the re-upload path.</span></span>
+              <span class="badge badge-danger badge-dot" id="doc-income-badge">Rejected</span>
+            </div>
+            <div class="notice notice-error" id="doc-income-rejected" style="margin-top:0.8rem">
+              <p><strong>Why rejected:</strong> the photo is blurry (sample reason). Please re-upload a clear photo.</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" data-doc-add="income">Re-upload sample proof (demo)</button>
+              <button type="button" class="btn btn-secondary" data-doc-verify="income" hidden>Simulate staff verification</button>
+            </div>
+            <p class="small muted" id="doc-income-note" hidden></p>
+          </div>
+
+          <div id="identity-next" hidden>
+            <div class="notice notice-ok"><p>Sample documents verified. You can now look at sample products.</p></div>
+            <button type="button" class="btn btn-primary" data-go="products">See sample products</button>
+          </div>
+          <button type="button" class="btn btn-secondary" data-go="products" style="margin-top:0.7rem">Skip for now &mdash; browse products</button>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="screen" id="screen-products" aria-labelledby="products-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="home" aria-label="Back to home">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="products-title" tabindex="-1">Sample products</h2>
+          </div>
+          <p class="muted">Only products you may be eligible for will be shown in the real app. Here both samples are shown for learning.</p>
+          <ul class="list-reset">
+            <li>
+              <div class="row-head">
+                <span><span class="title">Sample Salary Loan</span><br><span class="sub">&#8369;5,000&ndash;&#8369;50,000 &middot; 3&ndash;12 months &middot; monthly</span></span>
+                <span class="badge badge-sample">SAMPLE</span>
+              </div>
+              <p class="small muted">For salaried sample borrowers. Sample flat interest 2.00% per month + sample 1.00% processing fee.</p>
+              <button type="button" class="btn btn-secondary" data-product-open="salary">View details and calculate</button>
+            </li>
+            <li>
+              <div class="row-head">
+                <span><span class="title">Sample Small Business Loan</span><br><span class="sub">&#8369;10,000&ndash;&#8369;100,000 &middot; 3&ndash;24 months &middot; monthly</span></span>
+                <span class="badge badge-sample">SAMPLE</span>
+              </div>
+              <p class="small muted">For small business sample borrowers. Sample flat interest 2.50% per month + sample 1.00% processing fee.</p>
+              <button type="button" class="btn btn-secondary" data-product-open="business">View details and calculate</button>
+            </li>
+          </ul>
+          <div class="notice notice-neutral">
+            <p>These samples are <strong>not</strong> real offers. Real amounts, rates, and fees need owner and counsel approval first.</p>
+          </div>
+        </section>
+
+        <!-- PRODUCT DETAIL -->
+        <section class="screen" id="screen-product-detail" aria-labelledby="product-detail-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="products" aria-label="Back to products">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="product-detail-title" tabindex="-1">Product details</h2>
+          </div>
+          <div id="product-detail-body"></div>
+        </section>
+
+        <!-- CALCULATOR -->
+        <section class="screen" id="screen-calculator" aria-labelledby="calculator-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="products" aria-label="Back to products">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="calculator-title" tabindex="-1">Sample calculator</h2>
+          </div>
+          <div class="notice notice-warn">
+            <p><strong>Estimate only — SAMPLE.</strong> This is not an offer and does not promise approval. The binding cost would be computed on the server before any real offer.</p>
+          </div>
+
+          <form id="calc-form" method="post" action="#calculator" novalidate>
+            <fieldset>
+              <legend>Sample product</legend>
+              <label class="radio-card">
+                <input type="radio" name="calc-product" value="salary" checked>
+                <span><span class="rc-title">Sample Salary Loan</span><span class="rc-sub">Flat 2.00%/month (sample) &middot; fee 1.00% (sample)</span></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="calc-product" value="business">
+                <span><span class="rc-title">Sample Small Business Loan</span><span class="rc-sub">Flat 2.50%/month (sample) &middot; fee 1.00% (sample)</span></span>
+              </label>
+            </fieldset>
+
+            <div class="field">
+              <label for="calc-amount">Loan amount (&#8369;) <span aria-hidden="true">*</span></label>
+              <input type="text" id="calc-amount" name="amount" inputmode="decimal" required value="10000" aria-describedby="calc-range calc-amount-error">
+              <span class="hint" id="calc-range">Salary sample: &#8369;5,000&ndash;&#8369;50,000.</span>
+              <span class="error-text" id="calc-amount-error" hidden>Enter an amount inside the sample range for this product.</span>
+            </div>
+
+            <div class="field">
+              <label for="calc-term">Term (months) <span aria-hidden="true">*</span></label>
+              <select id="calc-term" name="term" required></select>
+            </div>
+          </form>
+
+          <div class="card" aria-live="polite" aria-atomic="true">
+            <h3>Your sample estimate</h3>
+            <dl class="kv">
+              <dt>Amount you borrow</dt><dd class="money" id="calc-principal">&#8369;10,000.00</dd>
+              <dt>Sample interest (flat)</dt><dd class="money" id="calc-interest">&#8369;1,200.00</dd>
+              <dt>Sample processing fee (1.00%)</dt><dd class="money" id="calc-fee">&#8369;100.00</dd>
+            </dl>
+          </div>
+
+          <div class="total-payable">
+            <span class="label">Total you would pay (sample estimate)</span>
+            <span class="amount money" id="calc-total">&#8369;11,300.00</span><br>
+            <span class="muted small">About <strong class="money" id="calc-monthly">&#8369;1,883.34</strong> per month for <span id="calc-months-text">6</span> months. Last payment adjusts for rounding.</span>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="calc-apply">Apply with this sample estimate</button>
+          <p class="small muted" style="margin-top:0.7rem">Applying only fills the demo application form. Nothing is submitted to a real lender.</p>
+        </section>
+
+        <!-- APPLY STEP 1 -->
+        <section class="screen" id="screen-apply-1" aria-labelledby="apply1-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="calculator" aria-label="Back to calculator">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="apply1-title" tabindex="-1">Apply — loan details</h2>
+          </div>
+          <ol class="step-nav" aria-label="Application progress">
+            <li aria-current="step">1. Loan details</li>
+            <li>2. Documents</li>
+            <li>3. Review</li>
+          </ol>
+          <form id="apply1-form" method="post" action="#apply-1" novalidate>
+            <div class="field">
+              <label for="apply-product">Sample product</label>
+              <select id="apply-product" name="product">
+                <option value="salary">Sample Salary Loan (SAMPLE)</option>
+                <option value="business">Sample Small Business Loan (SAMPLE)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="apply-amount">Amount (&#8369;) <span aria-hidden="true">*</span></label>
+              <input type="text" id="apply-amount" name="amount" inputmode="decimal" required value="10000" aria-describedby="apply-amount-error">
+              <span class="error-text" id="apply-amount-error" hidden>Enter an amount inside the sample range.</span>
+            </div>
+            <div class="field">
+              <label for="apply-term">Term (months)</label>
+              <select id="apply-term" name="term"></select>
+            </div>
+            <div class="field">
+              <label for="apply-purpose">Purpose</label>
+              <select id="apply-purpose" name="purpose">
+                <option>Household needs (sample)</option>
+                <option>Small business stock (sample)</option>
+                <option>Education (sample)</option>
+                <option>Other (sample)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" enterkeyhint="next">Continue to documents</button>
+          </form>
+        </section>
+
+        <!-- APPLY STEP 2 -->
+        <section class="screen" id="screen-apply-2" aria-labelledby="apply2-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="apply-1" aria-label="Back to loan details">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="apply2-title" tabindex="-1">Apply — documents</h2>
+          </div>
+          <ol class="step-nav" aria-label="Application progress">
+            <li class="is-done">1. Loan details</li>
+            <li aria-current="step">2. Documents</li>
+            <li>3. Review</li>
+          </ol>
+          <p class="muted">Confirm what you can provide. In the real app these uploads go to private storage and are checked by staff.</p>
+          <form id="apply2-form" method="post" action="#apply-2" novalidate>
+            <fieldset>
+              <legend>Documents checklist</legend>
+              <label class="check-row"><input type="checkbox" name="doc-id" checked><span><strong>Valid government ID</strong><br><span class="muted small">Status on identity screen applies.</span></span></label>
+              <label class="check-row"><input type="checkbox" name="doc-income"><span><strong>Proof of income</strong><br><span class="muted small">Sample: may need re-upload if blurry.</span></span></label>
+              <label class="check-row"><input type="checkbox" name="doc-address" checked><span><strong>Proof of address</strong><br><span class="muted small">Sample only in this demo.</span></span></label>
+            </fieldset>
+            <button type="submit" class="btn btn-primary" enterkeyhint="next">Continue to review</button>
+          </form>
+          <p class="small muted" style="margin-top:0.7rem">You can leave and return — the demo keeps your form answers on this device.</p>
+        </section>
+
+        <!-- APPLY REVIEW -->
+        <section class="screen" id="screen-apply-review" aria-labelledby="apply-review-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="apply-2" aria-label="Back to documents">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="apply-review-title" tabindex="-1">Review before you submit</h2>
+          </div>
+          <ol class="step-nav" aria-label="Application progress">
+            <li class="is-done">1. Loan details</li>
+            <li class="is-done">2. Documents</li>
+            <li aria-current="step">3. Review</li>
+          </ol>
+          <div class="notice notice-warn"><p><strong>SAMPLE estimate — not an offer.</strong> Check every number below.</p></div>
+          <div class="card">
+            <dl class="kv">
+              <dt>Product</dt><dd id="review-product">Sample Salary Loan</dd>
+              <dt>Amount</dt><dd class="money" id="review-principal">&#8369;10,000.00</dd>
+              <dt>Sample interest</dt><dd class="money" id="review-interest">&#8369;1,200.00</dd>
+              <dt>Sample fee</dt><dd class="money" id="review-fee">&#8369;100.00</dd>
+              <dt>Term</dt><dd id="review-term">6 months</dd>
+            </dl>
+          </div>
+          <div class="total-payable">
+            <span class="label">Total you would pay (sample)</span>
+            <span class="amount money" id="review-total">&#8369;11,300.00</span><br>
+            <span class="muted small">About <strong class="money" id="review-monthly">&#8369;1,883.34</strong> per month.</span>
+          </div>
+          <form id="apply-review-form" method="post" action="#review" novalidate>
+            <div class="field">
+              <label class="check-row" for="review-ack">
+                <input type="checkbox" id="review-ack" name="acknowledge" required aria-describedby="review-ack-error">
+                <span>I understand this is a <strong>sample estimate</strong>, the total above is what I would pay at these sample terms, and submitting does not guarantee approval.</span>
+              </label>
+              <span class="error-text" id="review-ack-error" hidden>Please tick the box to confirm you checked the total.</span>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit sample application</button>
+          </form>
+        </section>
+
+        <!-- TRACKING -->
+        <section class="screen" id="screen-tracking" aria-labelledby="tracking-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="home" aria-label="Back to home">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="tracking-title" tabindex="-1">Application tracking</h2>
+          </div>
+          <div id="tracking-body"></div>
+        </section>
+
+        <!-- OFFER -->
+        <section class="screen" id="screen-offer" aria-labelledby="offer-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="tracking" aria-label="Back to tracking">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="offer-title" tabindex="-1">Review your sample offer</h2>
+          </div>
+          <div id="offer-body"></div>
+        </section>
+
+        <!-- MY LOANS -->
+        <section class="screen" id="screen-loans" aria-labelledby="loans-title" hidden>
+          <div class="topbar">
+            <h2 id="loans-title" tabindex="-1" style="margin-left:0.1rem">My loans</h2>
+          </div>
+          <div id="loans-body"></div>
+        </section>
+
+        <!-- PAY -->
+        <section class="screen" id="screen-pay" aria-labelledby="pay-title" hidden>
+          <div class="topbar">
+            <button type="button" class="back-btn" data-go="loans" aria-label="Back to my loans">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="pay-title" tabindex="-1">Pay (simulated)</h2>
+          </div>
+          <div id="pay-body"></div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="screen" id="screen-notifications" aria-labelledby="notifications-title" hidden>
+          <div class="topbar">
+            <h2 id="notifications-title" tabindex="-1" style="margin-left:0.1rem">Notifications</h2>
+          </div>
+          <div id="notifications-body"></div>
+        </section>
+
+        <!-- SUPPORT -->
+        <section class="screen" id="screen-support" aria-labelledby="support-title" hidden>
+          <div class="topbar">
+            <h2 id="support-title" tabindex="-1" style="margin-left:0.1rem">Support</h2>
+          </div>
+
+          <h3>Frequently asked questions</h3>
+          <details>
+            <summary>Does a payment screenshot prove I paid?</summary>
+            <p>No. A screenshot is only an attachment. A payment counts only after it is verified — in the real app, by the payment provider result or by authorized staff verification.</p>
+          </details>
+          <details>
+            <summary>Is this calculator a real offer?</summary>
+            <p>No. Every number here is a labeled sample for the prototype. Real loan terms need owner and counsel approval, and the final cost is shown again on the offer screen before you accept.</p>
+          </details>
+          <details>
+            <summary>Will you contact my phone contacts about a loan?</summary>
+            <p>No. The design prohibits contact-list harvesting and shaming. Reminders only go to the borrower through lawful channels — details to be confirmed with counsel.</p>
+          </details>
+
+          <h3 style="margin-top:1.2rem">Send a support ticket (demo)</h3>
+          <p class="muted small">Demo only — nothing is sent. Response-time standards are an open decision (D-12).</p>
+          <form id="support-form" method="post" action="#support" novalidate>
+            <div class="field">
+              <label for="support-category">Topic</label>
+              <select id="support-category" name="category">
+                <option>Help with my application (sample)</option>
+                <option>Help with a payment (sample)</option>
+                <option>Complaint (sample)</option>
+                <option>Other (sample)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="support-message">Message <span aria-hidden="true">*</span></label>
+              <textarea id="support-message" name="message" required aria-describedby="support-error">Sample message: I need help understanding my due date.</textarea>
+              <span class="error-text" id="support-error" hidden>Please write a short message.</span>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit demo ticket</button>
+          </form>
+          <div id="tickets-body" style="margin-top:1rem"></div>
+
+          <div class="card" style="margin-top:1.2rem">
+            <h3>Reset this demo</h3>
+            <p class="muted small">Clears the sample answers saved on this device and starts again at Home.</p>
+            <button type="button" class="btn btn-secondary" id="reset-demo">Reset demo data</button>
+          </div>
+        </section>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Primary">
+        <a href="#home" data-nav="home" aria-current="page">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/></svg>
+          <span>Home</span>
+        </a>
+        <a href="#products" data-nav="products">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span>Products</span>
+        </a>
+        <a href="#loans" data-nav="loans">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+          <span>My loans</span>
+        </a>
+        <a href="#notifications" data-nav="notifications">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>Alerts</span>
+          <span class="nav-badge" id="nav-notif-badge" hidden>0</span>
+        </a>
+        <a href="#support" data-nav="support">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span>Support</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

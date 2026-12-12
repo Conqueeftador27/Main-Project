@@ -628,7 +628,7 @@ views.help = () => `
     <section class="card"><h2>Running the demo</h2><p class="small">From the project folder:</p><pre>npm run demo:dev</pre><p class="small">Borrower: <code>/prototypes/mobile-demo/</code><br>Admin: <code>/prototypes/admin-portal/</code></p></section>
     <section class="card"><h2>Demo sign-in</h2>${kv([['Borrower OTP', '123456'], ['Borrower accounts', 'maria@example.com · juan@example.com · maria.santos@example.com · pedro@example.com (suspended)'], ['Admin', 'No sign-in in this static demo']])}</section>
     <section class="card"><h2>Shared data</h2><p class="small">Both interfaces use the <code>localStorage</code> key <code>plm.demo.marketplace.v1</code> with cross-tab synchronization. Use “Reset demo data” to restore the sample dataset.</p><div class="row-actions mt"><button class="btn btn--ghost" type="button" data-action="reset-demo">Reset demo data</button></div></section>
-    <section class="card"><h2>Documentation</h2><div class="stack"><a href="../../docs/Integration-Report.md">Integration &amp; testing report</a><a href="../shared/README.md">Shared data service reference</a><a href="../../docs/System-Guide.md">System guide</a><a href="launcher.html">Demo launcher</a></div></section>
+    <section class="card"><h2>Documentation</h2><div class="stack"><a href="../shared/README.md">Shared data service reference</a><a href="launcher.html">Demo launcher</a></div></section>
   </div>`;
 
 views.settings = () => {

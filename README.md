@@ -72,11 +72,11 @@ also works for a single tab.
 
 ## Carry-over basis (read-only references)
 
-- `../philippine-digital-lending/docs/` — the previous project's design documents:
+- `references/philippine-digital-lending/docs/` — the previous project's design documents:
   stack (NestJS + React + PostgreSQL + Prisma; Expo mobile), money rules, SEC-first
   stance, design system (Architecture §2.3). Reused as the basis where still valid;
   never edited by this project.
-- `../lending-app/` — older generic prototype (Northbridge). Lessons only; untouched.
+- `references/lending-app/` — older generic prototype (Northbridge). Lessons only; untouched.
 
 ## Structure
 
@@ -85,6 +85,7 @@ prototypes/mobile-demo/   Phone-framed borrower demo (connected to shared data)
 prototypes/admin-portal/  Desktop-first staff portal demo (connected to shared data)
 prototypes/shared/        Shared demo data service (localStorage + cross-tab sync)
 docs/         Briefs + regulatory design + production doc set v1.0 (drafts, above)
+references/   Read-only copies of prior projects (philippine-digital-lending, lending-app) cited by docs/
 apps/         Production apps (only after the design + plan approval gate)
 ```
 

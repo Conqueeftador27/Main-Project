@@ -7,7 +7,7 @@
 Web & UX v1.2, Documentation v1.0, Permissions & Security v1.1, File Naming v1.0.
 **Changelog v1.0:** First issue. Built from owner request 2026-12-06 (design with RA 9474,
 RA 9520, RA 10173, RA 11765, RA 3765, SEC/CDA circulars, NPC and OLP requirements in mind),
-the carry-over analysis in `../philippine-digital-lending/docs/`, and public sources checked
+the carry-over analysis in `../references/philippine-digital-lending/docs/`, and public sources checked
 2026-12-06 (§12). Where a source is a law-firm/news summary rather than the official text,
 that is marked — counsel verifies against official issuances before any build gate.
 
@@ -633,6 +633,6 @@ workflow. Cooperative/SEC book commingling would violate both regulators — mit
 - RA 3765 text (LawPhil / Supreme Court e-Library) and BSP Circular 730 s.2011 (EIR/outstanding-balance method).
 - RA 10173 framework: NPC Circular 2022-04 (DPS/DPO registration thresholds, 20-day/10-day windows) and NPC breach guidance/Circular 16-03 (72-hour rule, PDBNF, ASIR) via privacy.gov.ph.
 - RA 9520 (CDA site), CDA MC 2024-07 (credit-services operations: 5 Cs, CASA, promissory notes, DOSRI, TILA, monthly board delinquency reports), CDA MC 2026-02 (risk-based supervision of lending coops; annual report pack), CDA MC 2015-07 (multipurpose registration).
-- Carry-over analysis: `../philippine-digital-lending/docs/Project-Discovery-and-Requirements.md` §3–§4, `Decision-Log.md` (D-01…D-22 lineage) — ported, not copied.
+- Carry-over analysis: `../references/philippine-digital-lending/docs/Project-Discovery-and-Requirements.md` §3–§4, `../references/philippine-digital-lending/docs/Decision-Log.md` (D-01…D-22 lineage) — ported, not copied.
 
 *End of document. Approval record: to be completed at the design approval gate (approver, date, version) before production coding.*
