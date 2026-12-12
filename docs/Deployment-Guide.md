@@ -19,7 +19,7 @@
 | **Netlify** (recommended) | Static hosting, free HTTPS, drag-and-drop or CLI, easy custom domain | Free tier is enough |
 | **Cloudflare Pages** | Static hosting, generous free bandwidth | Free tier |
 | **Vercel** | Static hosting, CLI or Git integration | Free tier |
-| **GitHub Pages** | Works only if the bundle is pushed to a repository (no git is installed here) | Free |
+| **GitHub Pages** | `.github/workflows/deploy-demo-pages.yml` publishes the self-contained `prototypes/demo/` at the site root | Free |
 
 There is no paid hosting decision to make for this demo: any of the free tiers is sufficient. A custom domain (optional) costs roughly ₱600–900 / $10–15 per year from a registrar; the hosting providers give a free HTTPS subdomain (for example `ph-lending-demo.netlify.app`).
 
@@ -43,6 +43,18 @@ dist-demo/
 ```
 
 No `node_modules`, docs, `.env` files or secrets are copied.
+
+### GitHub Pages (the `maindemolending.nes.theloftitsolutions.com` site)
+
+In the repository's **Settings → Pages**, set **Build and deployment → Source** to
+**GitHub Actions**. Push `main` (or run **Deploy unified demo to GitHub Pages**
+manually from the Actions tab). The workflow publishes `prototypes/demo/` at `/`,
+adds the root `CNAME` and `.nojekyll`, and excludes the copied borrower's different
+`CNAME`. The homepage is then the unified demo, not the repository README.
+
+Check `/`, `/mobile-demo/index.html`, `/admin-portal/index.html`, and
+`/shared/demo-store.js` on the custom domain after the deployment completes.
+The hash links `/#borrower` and `/#admin` switch the two interfaces.
 
 ## 4. Deploy (Netlify)
 

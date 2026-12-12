@@ -1,0 +1,46 @@
+name: Deploy unified demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Prepare standalone demo
+        run: |
+          mkdir -p _site
+          cp -a prototypes/demo/. _site/
+          rm -f _site/mobile-demo/CNAME
+          cp CNAME _site/CNAME
+          touch _site/.nojekyll
+          test -f _site/index.html
+          test -f _site/mobile-demo/index.html
+          test -f _site/admin-portal/index.html
+          test -f _site/shared/demo-store.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
