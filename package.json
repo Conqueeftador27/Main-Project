@@ -1,26 +1,10 @@
 {
-  "name": "philippine-lending-marketplace",
-  "version": "0.1.0",
+  "name": "mobile-lending-demo",
+  "version": "0.2.0",
   "private": true,
-  "workspaces": [
-    "apps/api",
-    "apps/admin-web",
-    "apps/borrower-web"
-  ],
+  "description": "Static, white-label demo of a mobile lending marketplace (borrower app and admin portal). SAMPLE data only.",
   "scripts": {
-    "api:dev": "npm --workspace @ph-marketplace/api run start:dev",
-    "api:build": "npm --workspace @ph-marketplace/api run build",
-    "api:test": "npm --workspace @ph-marketplace/api run test",
-    "api:start": "npm --workspace @ph-marketplace/api run start",
-    "admin:dev": "npm --workspace @ph-marketplace/admin-web run dev",
-    "admin:build": "npm --workspace @ph-marketplace/admin-web run build",
-    "borrower:dev": "npm --workspace @ph-marketplace/borrower-web run dev",
-    "borrower:build": "npm --workspace @ph-marketplace/borrower-web run build",
-    "maps": "node scripts/generate-code-maps.mjs",
-    "backup:drill": "node scripts/backup-drill.mjs",
-    "smoke": "node scripts/smoke.mjs",
     "demo:dev": "node scripts/serve-prototypes.mjs",
-    "demo:build": "node scripts/build-demo.mjs",
     "demo:test": "node scripts/demo-store-test.mjs"
   },
   "engines": {

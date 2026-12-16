@@ -14,7 +14,7 @@ globalThis.localStorage = {
   removeItem: (k) => memory.delete(k)
 };
 
-const DemoStore = require("../prototypes/shared/demo-store.js");
+const DemoStore = require("../shared/demo-store.js");
 let passed = 0;
 function test(name, fn) {
   try {
