@@ -2,9 +2,8 @@
 /* Tiny static dev server for the connected demo.
    Run from the repo root:  npm run demo:dev
    Then open:
-     http://127.0.0.1:8080/mobile-demo/
-     http://127.0.0.1:8080/admin-portal/
-   Both pages share one origin, so localStorage + cross-tab sync work. */
+     http://127.0.0.1:8080/
+   Serves the single-file demo (index.html). Opening index.html by double-click also works. */
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -67,7 +66,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(port, host, () => {
   console.log("Connected demo server running:");
   console.log("  Unified demo:  http://" + host + ":" + port + "/");
-  console.log("  Borrower demo: http://" + host + ":" + port + "/mobile-demo/");
-  console.log("  Admin portal:  http://" + host + ":" + port + "/admin-portal/");
   console.log("Stop with Ctrl+C.");
 });

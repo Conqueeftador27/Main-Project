@@ -9,27 +9,22 @@ npm run demo:dev     # http://127.0.0.1:8080  (unified demo)
 npm run demo:test    # shared data store tests (headless)
 ```
 
-- Unified demo: `/`
-- Borrower app (phone-framed): `/mobile-demo/`
-- Admin portal: `/admin-portal/`
+The demo is one file, `index.html`, with its CSS and JavaScript inside. It holds three parts: the presentation shell, the shared data store (`<script id="demo-store">`) and the two apps (borrower and admin), each in a `<script type="text/html">` template that loads into an iframe. Inside a template, `<\/script` stands for `</script`.
 
-Both interfaces must be served from the same origin for the shared store and cross-tab sync to work. Opening a single file by double-click also works for one tab.
+Double-clicking `index.html` also works.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `index.html`, `app.js`, `styles.css` | Unified demo shell: switch between the two apps in iframes |
-| `mobile-demo/` | Borrower app |
-| `admin-portal/` | Staff admin portal |
-| `shared/` | Shared demo data store (`demo-store.js`) and its reference |
+| `index.html` | The whole demo: shell, shared data store, borrower app, admin portal |
 | `404.html`, `favicon.svg`, `favicon.ico` | Error page and tab icon |
-| `docs/` | Approved demo briefs and the integration report |
+| `docs/` | Approved demo briefs, integration report, shared data reference |
 | `scripts/` | Local dev server and store tests |
 
 ## Deploy
 
-Pushing to `main` publishes the files above to GitHub Pages (`.github/workflows/deploy-demo-pages.yml`).
+Pushing to `main` publishes `index.html`, `404.html` and the icons to GitHub Pages (`.github/workflows/deploy-demo-pages.yml`).
 
 ## History
 

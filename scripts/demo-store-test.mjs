@@ -2,9 +2,8 @@
    Run: node scripts/demo-store-test.mjs
    Uses a fake localStorage, so no browser is needed. */
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 // Fake localStorage shared by both "tabs" of the same origin.
 const memory = new Map();
@@ -14,7 +13,13 @@ globalThis.localStorage = {
   removeItem: (k) => memory.delete(k)
 };
 
-const DemoStore = require("../shared/demo-store.js");
+// The store lives inside index.html as <script id="demo-store">; load it from there.
+const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
+const match = html.match(/<script id="demo-store">([\s\S]*?)<\/script>/);
+if (!match) throw new Error('index.html has no <script id="demo-store"> block');
+const module = { exports: {} };
+new Function("module", match[1].replace(/<\\\/script/g, "</script"))(module);
+const DemoStore = module.exports;
 let passed = 0;
 function test(name, fn) {
   try {
