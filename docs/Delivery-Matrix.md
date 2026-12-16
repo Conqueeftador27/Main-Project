@@ -10,8 +10,8 @@ Admin pages against the list checklist (Demo Standard 4.3.1 and 8.3). "Yes" mean
 | Payments | n/a: submitted in the Borrower app | n/a: verified or rejected in Review | Yes | Yes (print view) | Yes | Yes | Yes | Yes (Review) | 51 |
 | Audit log | n/a: written by the system | n/a: records are immutable | Yes | Yes (print view) | Yes | Search only | Yes | n/a: one-line records | 87 |
 | Notifications | n/a: raised by borrower activity | n/a: mark as read only | Yes | n/a | Yes | Yes | Yes | Opens the related record | 87 |
-| Cash loan products | Yes | Yes | No | n/a | No | No | n/a | Edit form | 3 (fixed catalog) |
-| Item products | Yes | Yes | No | n/a | No | No | n/a | Edit form | 6 (fixed catalog) |
+| Cash loan products | Yes | Yes | No | n/a | No | No | n/a | Edit form | 3 (fixed catalog; CSV export) |
+| Item products | Yes | Yes | No | n/a | No | No | n/a | Edit form | 6 (fixed catalog; CSV export) |
 | Dashboard | n/a | n/a | Reports on More | n/a | n/a | Range and branch filters | n/a | n/a | n/a |
 
 ## Checked
@@ -24,7 +24,6 @@ Admin pages against the list checklist (Demo Standard 4.3.1 and 8.3). "Yes" mean
 - Console in a real browser, the CSV download and the print view.
 - unslop was not re-run after this change.
 - Two-tap reach of every sub-item on mobile.
-- Cash and item product lists have no search, pagination or CSV (3 and 6 fixed rows).
-- Sample payment channels still show GCash and Maya in the older rows (Demo Standard 6.1 against 6.4).
+- Cash and item product lists have no search or pagination (3 and 6 fixed rows); CSV export is available.
 - Registry row, DNS and Infrastructure Map entries for the demo subdomain (needs access).
 - Performance is not profiled.

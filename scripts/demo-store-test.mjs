@@ -153,7 +153,7 @@ test("payment submission is pending, unique, and verification recalculates the b
   DemoStore.verifyPayment("TXN-0001");
   const afterVerify = DemoStore.getLoanSummary("APP-0005");
   assert.equal(afterVerify.outstanding, Math.round((before.outstanding - 2785) * 100) / 100);
-  const tx = DemoStore.submitPayment({ borrowerId: "BOR-0001", applicationId: "APP-0005", amount: 2785, channel: "Maya" });
+  const tx = DemoStore.submitPayment({ borrowerId: "BOR-0001", applicationId: "APP-0005", amount: 2785, channel: "E-wallet B" });
   assert.equal(tx.status, "pending");
   assert.throws(
     () => DemoStore.submitPayment({ borrowerId: "BOR-0001", applicationId: "APP-0005", amount: 2785 }),

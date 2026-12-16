@@ -244,6 +244,10 @@ h1, h2, h3, p { margin: 0; }
   .loft-badge:focus-visible{outline:3px solid #fff;outline-offset:2px}
   @media print{.loft-badge{display:none}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>h1,h2,h3,.hero .big,.demo-brand,.brand-text{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-weight:600}</style>
 </head>
   <body>
     <div class="demo-shell" id="demo-shell">
@@ -622,7 +626,7 @@ h1, h2, h3, p { margin: 0; }
       borrowerId: "BOR-0001", kind: "cash", productId: "CASH-0001", amount: 30000, termMonths: 12,
       purpose: "Home repair", status: "released", createdAt: iso("2026-10-06"),
       updatedAt: iso("2026-10-08"), releasedAt: iso("2026-10-08"), offerAccepted: true,
-      note: "Released to GCash (simulated)."
+      note: "Released to E-wallet A (simulated)."
     });
     addApp({
       borrowerId: "BOR-0002", kind: "item", productId: "ITM-0004", amount: 18000, termMonths: 6,
@@ -634,17 +638,17 @@ h1, h2, h3, p { margin: 0; }
     var transactions = [
       {
         id: "TXN-0001", borrowerId: "BOR-0001", applicationId: "APP-0005", amount: 2785,
-        channel: "GCash", reference: "SAMPLE-PAY-1001", status: "pending",
+        channel: "E-wallet A", reference: "SAMPLE-PAY-1001", status: "pending",
         submittedAt: iso("2026-12-05"), verifiedAt: null, note: "Awaiting verification (SAMPLE)."
       },
       {
         id: "TXN-0002", borrowerId: "BOR-0001", applicationId: "APP-0005", amount: 2785,
-        channel: "GCash", reference: "SAMPLE-PAY-1000", status: "verified",
+        channel: "E-wallet A", reference: "SAMPLE-PAY-1000", status: "verified",
         submittedAt: iso("2026-11-06"), verifiedAt: iso("2026-11-06"), note: "Verified against provider result (SAMPLE)."
       },
       {
         id: "TXN-0003", borrowerId: "BOR-0002", applicationId: "APP-0006", amount: 3510,
-        channel: "Maya", reference: "SAMPLE-PAY-0998", status: "rejected",
+        channel: "E-wallet B", reference: "SAMPLE-PAY-0998", status: "rejected",
         submittedAt: iso("2026-11-20"), verifiedAt: iso("2026-11-21"), note: "Reference not found with provider (SAMPLE)."
       }
     ];
@@ -686,7 +690,7 @@ h1, h2, h3, p { margin: 0; }
     var auditLog = [
       {
         id: "AUD-0001", at: iso("2026-10-08"), actor: "Demo Admin", action: "application.released",
-        entityType: "application", entityId: "APP-0005", details: "Released ₱30,000 to GCash (simulated)."
+        entityType: "application", entityId: "APP-0005", details: "Released ₱30,000 to E-wallet A (simulated)."
       },
       {
         id: "AUD-0002", at: iso("2026-12-02"), actor: "Demo Admin", action: "application.approved",
@@ -1527,7 +1531,7 @@ h1, h2, h3, p { margin: 0; }
         borrowerId: borrower.id,
         applicationId: app.id,
         amount: amount,
-        channel: String(input.channel || "GCash"),
+        channel: String(input.channel || "E-wallet A"),
         reference: input.reference || ("SAMPLE-PAY-" + Math.floor(1000 + Math.random() * 9000)),
         status: "pending",
         submittedAt: nowISO(),
@@ -2102,6 +2106,10 @@ h2.section-title { font-size: 1.02rem; margin-top: .25rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>h1,h2,h3,.hero .big,.demo-brand,.brand-text{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-weight:600}</style>
 </head>
 <body>
   <div class="stage">
@@ -2240,10 +2248,10 @@ h2.section-title { font-size: 1.02rem; margin-top: .25rem; }
     profileBack: "otp",
     calc: { productId: null, amount: null, months: null },
     itemCalc: { itemId: null, months: 12 },
-    apply: { type: "Salaried", income: "", purpose: "Emergency expenses", account: "GCash · ··0142" },
+    apply: { type: "Salaried", income: "", purpose: "Emergency expenses", account: "E-wallet A · ··0001" },
     formError: "",
     catalogCat: "All",
-    payChannel: "GCash",
+    payChannel: "E-wallet A",
     payAppId: null,
     paying: false,
     lastAppId: null,
@@ -2589,7 +2597,7 @@ h2.section-title { font-size: 1.02rem; margin-top: .25rem; }
         (S.formError ? alertBox("bad", esc(S.formError)) : "") +
         '<form id="form-apply2" method="post" action="#" novalidate>' +
         '<div class="field"><label for="a-purpose">What is this loan for?</label><input id="a-purpose" name="purpose" type="text" value="' + esc(S.apply.purpose) + '"></div>' +
-        '<div class="field"><label for="a-account">Where should money go if approved?</label><select id="a-account" name="account"><option>GCash · ··0142</option><option>Maya · ··0142</option><option>Bank account · ··8821</option></select><p class="hint">SAMPLE options — real disbursement needs an activated payment partner.</p></div>' +
+        '<div class="field"><label for="a-account">Where should money go if approved?</label><select id="a-account" name="account"><option>E-wallet A · ··0001</option><option>E-wallet B · ··0001</option><option>Bank account · ··8821</option></select><p class="hint">SAMPLE options — real disbursement needs an activated payment partner.</p></div>' +
         '<section class="card" aria-label="Review your application cost"><h3>Review before you submit</h3>' +
          kvRows([[esc(p.name), fmt(c.principal)], ["Term", c.months + " months"], ["Interest (SAMPLE)", fmt(c.interest)], ["Fee (SAMPLE)", fmt(c.fee)], ["<strong>Total payable</strong>", fmt(c.total), "total"], ["Monthly", fmt(c.monthly)]]) +
          (c.adjustments.length ? '<p class="hint">SEC MC 14 SAMPLE cap applied: ' + esc(c.adjustments.join(" ")) + "</p>" : "") + "</section>" +
@@ -2817,7 +2825,7 @@ h2.section-title { font-size: 1.02rem; margin-top: .25rem; }
         alertBox("good", "This loan is fully paid. Nothing is outstanding.") +
         '<button type="button" class="btn btn-primary" data-nav="history">View payment history</button></div>';
     }
-    var channels = ["GCash", "Maya", "Bank transfer"].map(function (ch) {
+    var channels = ["E-wallet A", "E-wallet B", "Bank transfer"].map(function (ch) {
       return '<label class="choice"><input type="radio" name="channel" value="' + ch + '"' + (S.payChannel === ch ? " checked" : "") + "> " + ch + '<span class="small">· simulated</span></label>';
     }).join("");
     return '<div class="view">' + backAppbar("Make a payment", "myloans") + sampleTag() +
@@ -3918,6 +3926,10 @@ input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
 .activity-table th button { display: inline-flex; align-items: center; }
 
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>h1,h2,h3,.hero .big,.demo-brand,.brand-text{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-weight:600}</style>
   </head>
   <body>
     <div class="shell" id="shell">
@@ -5029,9 +5041,10 @@ views.paymentDetail = () => {
 /* ---------- Cash products ---------- */
 views.cashProducts = () => {
   const products = Store.listCashProducts();
+  registerExport('cashProducts', 'cash-loan-products', ['product_id', 'name', 'min_amount', 'max_amount', 'terms_months', 'interest_pct_month', 'fee_pct', 'active'], products.map((p) => [p.id, p.name, p.minAmount, p.maxAmount, p.terms.join(' '), p.interestRate, p.processingFee, p.active ? 'yes' : 'no']));
   const apps = Store.listApplications({ kind: 'cash' });
   return `
-    ${pageHeader('Cash loan products', 'Active products appear in the mobile marketplace. Deactivated products stay on existing applications.', `<button class="btn btn--primary btn--sm" type="button" data-nav="cashProductForm">${icon('plus')} New product</button>`)}
+    ${pageHeader('Cash loan products', 'Active products appear in the mobile marketplace. Deactivated products stay on existing applications.', `<button class="btn btn--primary btn--sm" type="button" data-nav="cashProductForm">${icon('plus')} New product</button> ${exportButtons('cashProducts')}`)}
     <div class="grid">
       ${products.map((p) => `
         <section class="card">
@@ -5089,9 +5102,10 @@ views.cashProductForm = () => {
 /* ---------- Item products ---------- */
 views.itemProducts = () => {
   const products = Store.listItemProducts();
+  registerExport('itemProducts', 'installment-products', ['product_id', 'name', 'category', 'price', 'terms_months', 'interest_pct_month', 'fee_pct', 'stock', 'active'], products.map((p) => [p.id, p.name, p.category, p.price, p.terms.join(' '), p.interestRate, p.processingFee, p.stock, p.active ? 'yes' : 'no']));
   const apps = Store.listApplications({ kind: 'item' });
   return `
-    ${pageHeader('Item products', 'Appliances and gadgets for installment. Availability, price and terms come from these records.', `<button class="btn btn--primary btn--sm" type="button" data-nav="itemProductForm">${icon('plus')} New product</button>`)}
+    ${pageHeader('Item products', 'Appliances and gadgets for installment. Availability, price and terms come from these records.', `<button class="btn btn--primary btn--sm" type="button" data-nav="itemProductForm">${icon('plus')} New product</button> ${exportButtons('itemProducts')}`)}
     <div class="grid">
       ${products.map((p) => `
         <section class="card">
