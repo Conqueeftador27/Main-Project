@@ -40,7 +40,7 @@ console.log("DemoStore integration tests");
 
 test("seed data has consistent IDs across the shared records", () => {
   const s = fresh();
-  assert.equal(s.borrowers.length, 4);
+  assert.equal(s.borrowers.length, 48);
   assert.equal(s.borrowers[0].id, "BOR-0001");
   assert.equal(s.applications.some((a) => a.id === "APP-0001"), true);
   assert.equal(s.transactions.some((t) => t.id === "TXN-0001"), true);
@@ -55,7 +55,7 @@ test("registration creates one borrower record and prevents duplicates", () => {
   fresh();
   const before = DemoStore.listBorrowers().length;
   const b = DemoStore.registerBorrower({ name: "Ana Lim", email: "ana@example.com", phone: "0917 000 1111" });
-  assert.equal(b.id, "BOR-0005");
+  assert.equal(b.id, "BOR-0049");
   assert.equal(DemoStore.listBorrowers().length, before + 1);
   assert.throws(
     () => DemoStore.registerBorrower({ name: "Ana Again", email: "ana@example.com", phone: "0999 000 0000" }),
@@ -198,8 +198,8 @@ test("state persists across store instances (refresh) and resets cleanly", () =>
   const saved = memory.get(DemoStore.STORAGE_KEY);
   assert.ok(saved && JSON.parse(saved).borrowers.length === count);
   DemoStore.reset();
-  assert.equal(DemoStore.listBorrowers().length, 4);
-  assert.equal(DemoStore.getState().applications.length, 6);
+  assert.equal(DemoStore.listBorrowers().length, 48);
+  assert.equal(DemoStore.getState().applications.length, 91);
 });
 
 test("subscribers are notified on changes", () => {

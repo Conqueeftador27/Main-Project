@@ -452,29 +452,29 @@ h1, h2, h3, p { margin: 0; }
     var createdAt = iso("2026-10-01");
     var borrowers = [
       {
-        id: "BOR-0001", name: "Maria Dela Cruz", firstName: "Maria", lastName: "Dela Cruz",
-        email: "maria@example.com", phone: "0917 555 0142", address: "Quezon City",
+        id: "BOR-0001", name: "Sample Borrower 001", firstName: "Sample", lastName: "Borrower 001",
+        email: "borrower001@example.com", phone: "0900 000 0001", address: "Quezon City",
         employment: "Sales Associate", monthlyIncome: 28000,
         status: "active", kycStatus: "verified", otpVerified: true,
         registeredAt: iso("2026-11-02"), verifiedAt: iso("2026-11-03"), profileCompletedAt: iso("2026-11-03")
       },
       {
-        id: "BOR-0002", name: "Juan Dela Cruz", firstName: "Juan", lastName: "Dela Cruz",
-        email: "juan@example.com", phone: "0918 555 0123", address: "Makati City",
+        id: "BOR-0002", name: "Sample Borrower 002", firstName: "Sample", lastName: "Borrower 002",
+        email: "borrower002@example.com", phone: "0900 000 0002", address: "Makati City",
         employment: "Driver", monthlyIncome: 24000,
         status: "active", kycStatus: "verified", otpVerified: true,
         registeredAt: iso("2026-11-10"), verifiedAt: iso("2026-11-10"), profileCompletedAt: iso("2026-11-11")
       },
       {
-        id: "BOR-0003", name: "Maria Santos", firstName: "Maria", lastName: "Santos",
-        email: "maria.santos@example.com", phone: "0919 555 0198", address: "Pasig City",
+        id: "BOR-0003", name: "Sample Borrower 003", firstName: "Sample", lastName: "Borrower 003",
+        email: "borrower003@example.com", phone: "0900 000 0003", address: "Pasig City",
         employment: "Teacher", monthlyIncome: 32000,
         status: "active", kycStatus: "pending", otpVerified: true,
         registeredAt: iso("2026-11-18"), verifiedAt: iso("2026-11-18"), profileCompletedAt: iso("2026-11-18")
       },
       {
-        id: "BOR-0004", name: "Pedro Reyes", firstName: "Pedro", lastName: "Reyes",
-        email: "pedro@example.com", phone: "0920 555 0177", address: "Caloocan City",
+        id: "BOR-0004", name: "Sample Borrower 004", firstName: "Sample", lastName: "Borrower 004",
+        email: "borrower004@example.com", phone: "0900 000 0004", address: "Caloocan City",
         employment: "Market Vendor", monthlyIncome: 18000,
         status: "suspended", kycStatus: "verified", otpVerified: true,
         registeredAt: iso("2026-10-25"), verifiedAt: iso("2026-10-26"), profileCompletedAt: iso("2026-10-26")
@@ -673,7 +673,7 @@ h1, h2, h3, p { margin: 0; }
       },
       {
         id: "NTF-0004", audience: "admin", borrowerId: "BOR-0001", applicationId: "APP-0001",
-        title: "New cash loan application", body: "Maria Dela Cruz submitted APP-0001 for a Salary Loan.",
+        title: "New cash loan application", body: "Sample Borrower 001 submitted APP-0001 for a Salary Loan.",
         kind: "info", read: false, createdAt: iso("2026-12-01")
       },
       {
@@ -693,6 +693,84 @@ h1, h2, h3, p { margin: 0; }
         entityType: "application", entityId: "APP-0003", details: "Approved laptop installment on SAMPLE terms."
       }
     ];
+
+    /* ---- generated SAMPLE records: generic placeholders so every primary list has 45+ rows ---- */
+    (function generateBulk() {
+      var cities = ["Quezon City", "Makati City", "Pasig City", "Caloocan City", "Manila", "Taguig City", "Cebu City", "Davao City", "Iloilo City", "Baguio City"];
+      var jobs = ["Sales Associate", "Driver", "Teacher", "Market Vendor", "Office Clerk", "Delivery Rider", "Nurse Aide", "Store Owner", "Technician", "Call Center Agent"];
+      var purposes = ["Emergency expenses", "Store inventory", "Home repair", "School fees", "Medical bills", "Business capital"];
+      var statusCycle = ["submitted", "under_review", "additional_documents", "approved", "rejected", "released", "cancelled", "released", "approved", "under_review"];
+      var delivery = ["delivered", "out_for_delivery", "preparing", "pending"];
+      var channels = ["Bank transfer", "E-wallet", "Over the counter"];
+      var pad3 = function (n) { return String(n).padStart(3, "0"); };
+      var day = function (n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+      var txnCounter = transactions.length, ntfCounter = notifications.length, audCounter = auditLog.length;
+      var admin = "Sample Admin";
+      for (var i = 5; i <= 48; i++) {
+        var reg = day(80 - i);
+        borrowers.push({
+          id: "BOR-" + pad4(i), name: "Sample Borrower " + pad3(i), firstName: "Sample", lastName: "Borrower " + pad3(i),
+          email: "borrower" + pad3(i) + "@example.com", phone: "0900 000 " + pad4(i), address: cities[i % cities.length],
+          employment: jobs[i % jobs.length], monthlyIncome: 15000 + (i % 9) * 2500,
+          status: i % 11 === 0 ? "suspended" : i % 13 === 0 ? "flagged" : "active",
+          kycStatus: i % 5 === 0 ? "pending" : i % 17 === 0 ? "rejected" : "verified", otpVerified: true,
+          registeredAt: iso(reg), verifiedAt: iso(reg), profileCompletedAt: iso(reg)
+        });
+      }
+      function bulkApp(kind, j) {
+        var status = statusCycle[j % statusCycle.length];
+        var product = kind === "cash" ? cashProducts[j % cashProducts.length] : itemProducts[j % itemProducts.length];
+        var created = day(70 - Math.min(j, 60));
+        var updated = day(Math.max(2, 65 - Math.min(j, 60)));
+        var amount = kind === "cash" ? product.minAmount + product.step * ((j * 3) % 30) : product.price;
+        var o = {
+          borrowerId: "BOR-" + pad4(1 + ((j * 7 + (kind === "item" ? 3 : 0)) % 48)), kind: kind, productId: product.id, amount: amount,
+          termMonths: product.terms[j % product.terms.length], purpose: kind === "cash" ? purposes[j % purposes.length] : "",
+          deliveryAddress: kind === "item" ? "Sample Street " + (j + 1) + ", " + cities[j % cities.length] : "",
+          status: status, createdAt: iso(created), updatedAt: iso(updated), actor: admin,
+          note: "Generated sample record."
+        };
+        if (status === "approved" || status === "released") o.offerAccepted = true;
+        if (status === "released") { o.releasedAt = iso(updated); if (kind === "item") o.deliveryStatus = delivery[j % delivery.length]; }
+        if (status === "rejected") o.adminRemarks = "Documents could not be verified (SAMPLE).";
+        if (status === "additional_documents") { o.requiredDocuments = ["Proof of income"]; o.adminRemarks = "Please upload a clearer proof of income (SAMPLE)."; }
+        var app = addApp(o);
+        var borrower = borrowers.filter(function (b) { return b.id === app.borrowerId; })[0];
+        var label = kind === "cash" ? "cash loan" : "installment";
+        ntfCounter += 1;
+        notifications.push({
+          id: "NTF-" + pad4(ntfCounter), audience: "admin", borrowerId: app.borrowerId, applicationId: app.id,
+          title: status === "submitted" || status === "under_review" ? "New " + label + " application" : "Application " + status.replace(/_/g, " "),
+          body: borrower.name + " " + (status === "submitted" ? "submitted " : "has ") + app.id + " for " + product.name + ".",
+          kind: status === "rejected" ? "bad" : status === "approved" || status === "released" ? "good" : "info",
+          read: j % 3 !== 0, createdAt: iso(updated)
+        });
+        {
+          audCounter += 1;
+          auditLog.push({
+            id: "AUD-" + pad4(audCounter), at: iso(updated), actor: admin, action: "application." + status,
+            entityType: "application", entityId: app.id, details: "Generated sample record: " + status + " " + label + "."
+          });
+        }
+        if (status === "released") {
+          var payStatus = ["verified", "verified", "pending", "rejected"];
+          for (var k = 0; k < 3; k++) {
+            txnCounter += 1;
+            var st = k === 0 ? "verified" : payStatus[(j + k) % payStatus.length];
+            transactions.push({
+              id: "TXN-" + pad4(txnCounter), borrowerId: app.borrowerId, applicationId: app.id, amount: app.monthlyPayment,
+              channel: channels[(j + k) % channels.length], reference: "SAMPLE-PAY-" + (2000 + txnCounter), status: st,
+              submittedAt: iso(day(Math.max(1, 60 - j - k * 7))), verifiedAt: st === "pending" ? null : iso(day(Math.max(1, 59 - j - k * 7))),
+              note: st === "verified" ? "Verified against provider result (SAMPLE)." : st === "pending" ? "Awaiting verification (SAMPLE)." : "Reference not found with provider (SAMPLE)."
+            });
+          }
+        }
+        return app;
+      }
+      for (var c = 1; c <= 42; c++) bulkApp("cash", c);
+      for (var m = 1; m <= 43; m++) bulkApp("item", m);
+      applications.forEach(function (app) { applyVerifiedPayments(app, transactions); markOverdue(app); });
+    })();
 
     return {
       version: DATA_VERSION,
@@ -2403,9 +2481,9 @@ h2.section-title { font-size: 1.02rem; margin-top: .25rem; }
   function vLogin() {
     return '<div class="view">' + backAppbar("Sign in", "welcome") +
       '<form id="form-login" method="post" action="#" novalidate>' +
-      '<div class="field"><label for="l-email">Email <span aria-hidden="true">*</span></label><input id="l-email" name="email" type="email" autocomplete="username" required value="maria@example.com"><p class="error" role="alert">Enter a registered email.</p></div>' +
+      '<div class="field"><label for="l-email">Email <span aria-hidden="true">*</span></label><input id="l-email" name="email" type="email" autocomplete="username" required value="borrower001@example.com"><p class="error" role="alert">Enter a registered email.</p></div>' +
       '<div class="field"><label for="l-pass">Password <span aria-hidden="true">*</span></label><input id="l-pass" name="password" type="password" autocomplete="current-password" required value="demo1234"><p class="error" role="alert">Enter any password for this demo.</p></div>' +
-      alertBox("info", "Demo accounts: <strong>maria@example.com</strong> (active borrower with a released loan), <strong>juan@example.com</strong>, <strong>maria.santos@example.com</strong>, <strong>pedro@example.com</strong> (suspended). Password is not checked in this demo.") +
+      alertBox("info", "Demo accounts: <strong>borrower001@example.com</strong> (active borrower with a released loan), <strong>borrower002@example.com</strong>, <strong>borrower003@example.com</strong>, <strong>borrower004@example.com</strong> (suspended). Password is not checked in this demo.") +
       '<button type="submit" class="btn btn-primary">Sign in</button></form>' +
       '<button type="button" class="btn btn-secondary" id="fill-borrower">Fill borrower demo</button>' +
       '<button type="button" class="btn btn-quiet" data-nav="register">Forgot password? (demo)</button>' +
@@ -2943,9 +3021,9 @@ h2.section-title { font-size: 1.02rem; margin-top: .25rem; }
         go("bhome");
       });
       document.getElementById("fill-borrower").addEventListener("click", function () {
-        var b = Store.findBorrowerByContact("maria@example.com", "");
+        var b = Store.findBorrowerByContact("borrower001@example.com", "");
         if (!b) return;
-        document.getElementById("l-email").value = "maria@example.com";
+        document.getElementById("l-email").value = "borrower001@example.com";
         document.getElementById("l-pass").value = "demo1234";
         setSession(b.id);
         go("bhome");
@@ -3826,6 +3904,13 @@ textarea { min-height: 84px; resize: vertical; font: inherit; font-size: max(1re
 }
 
 
+/* ---------- list pagination, empty state ---------- */
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; justify-content: flex-end; padding-top: .9rem; }
+.pager .field-inline { display: inline-flex; align-items: center; gap: .4rem; }
+.list-empty { display: grid; gap: .6rem; justify-items: start; padding: 1rem 0; }
+.list-empty p { margin: 0; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
 /* ---------- touch targets: 44 x 44 px minimum (UX Standard, Fitts) ---------- */
 .btn, .btn--sm, button, select,
 input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
@@ -3943,7 +4028,7 @@ const state = {
   itemProductId: null,
   transactionId: null,
   imageDraft: undefined,
-  filters: { borrowerSearch: '', borrowerStatus: 'all', appSearch: '', appStatus: 'all', itemAppSearch: '', itemAppStatus: 'all', paySearch: '', payStatus: 'all', auditSearch: '' },
+  filters: { borrowerSearch: '', borrowerStatus: 'all', appSearch: '', appStatus: 'all', itemAppSearch: '', itemAppStatus: 'all', paySearch: '', payStatus: 'all', auditSearch: '', notifSearch: '', notifRead: 'all' },
   dash: { range: '90d', branch: 'all', search: '', sort: 'date', dir: 'desc', showAll: false }
 };
 
@@ -4021,7 +4106,7 @@ const FOOTER_NAV = [
 ];
 
 function activeFor(view) {
-  if (view === 'borrowerDetail') return 'borrowers';
+  if (view === 'borrowerDetail' || view === 'borrowerForm') return 'borrowers';
   if (view === 'applicationDetail') {
     const app = state.applicationId ? Store.getApplication(state.applicationId) : null;
     return app && app.kind === 'item' ? 'installments' : 'applications';
@@ -4495,7 +4580,7 @@ views.dashboard = () => {
 views.help = () => `
   ${pageHeader('Help & support', 'Guidance for the connected borrower/admin SAMPLE demo.')}
   <div class="grid">
-    <section class="card"><h2>Demo sign-in</h2>${kv([['Borrower OTP', '123456'], ['Borrower accounts', 'maria@example.com · juan@example.com · maria.santos@example.com · pedro@example.com (suspended)'], ['Admin', 'No sign-in in this static demo']])}</section>
+    <section class="card"><h2>Demo sign-in</h2>${kv([['Borrower OTP', '123456'], ['Borrower accounts', 'borrower001@example.com · borrower002@example.com · borrower003@example.com · borrower004@example.com (suspended)'], ['Admin', 'No sign-in in this static demo']])}</section>
     <section class="card"><h2>Shared data</h2><p class="small">Both interfaces use the <code>localStorage</code> key <code>plm.demo.marketplace.v1</code> with cross-tab synchronization. Use “Reset demo data” to restore the sample dataset.</p><div class="row-actions mt"><button class="btn btn--ghost" type="button" data-action="reset-demo">Reset demo data</button></div></section>
   </div>`;
 
@@ -4516,6 +4601,76 @@ views.settings = () => {
     </div>`;
 };
 
+/* ---------- list helpers: pagination, CSV export, print view, clear filters ---------- */
+const pages = {};
+const exportSets = {};
+const PAGE_SIZES = [10, 20, 50];
+function pageState(key) { return pages[key] || (pages[key] = { n: 1, size: 20 }); }
+function resetPages() { Object.keys(pages).forEach((k) => { pages[k].n = 1; }); }
+function pageSlice(key, list) {
+  const p = pageState(key);
+  const total = Math.max(1, Math.ceil(list.length / p.size));
+  if (p.n > total) p.n = total;
+  return list.slice((p.n - 1) * p.size, p.n * p.size);
+}
+function pager(key, count) {
+  const p = pageState(key);
+  const total = Math.max(1, Math.ceil(count / p.size));
+  const from = count ? (p.n - 1) * p.size + 1 : 0;
+  const to = Math.min(count, p.n * p.size);
+  return `<div class="pager" role="navigation" aria-label="Pagination">
+    <span class="small">${from} to ${to} of ${count}</span>
+    <label class="field-inline"><span class="small">Rows per page</span>
+      <select data-pagesize="${key}" aria-label="Rows per page">${PAGE_SIZES.map((n) => `<option value="${n}" ${p.size === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    </label>
+    <button class="btn btn--ghost btn--sm" type="button" data-page="${key}" data-dir="-1" ${p.n <= 1 ? 'disabled' : ''}>Previous</button>
+    <span class="small">Page ${p.n} of ${total}</span>
+    <button class="btn btn--ghost btn--sm" type="button" data-page="${key}" data-dir="1" ${p.n >= total ? 'disabled' : ''}>Next</button>
+  </div>`;
+}
+/* Registers the filtered rows of a list so the buttons below export what is on screen, not only the current page. */
+function registerExport(key, file, headers, rows) { exportSets[key] = { file, headers, rows }; }
+function exportButtons(key, printable) {
+  return `<button class="btn btn--ghost btn--sm" type="button" data-export="${key}">Export CSV</button>${printable ? `<button class="btn btn--ghost btn--sm" type="button" data-print="${key}">Print or save PDF</button>` : ''}`;
+}
+function clearFiltersButton(keys) { return `<button class="btn btn--ghost btn--sm" type="button" data-clear="${esc(keys.join(','))}">Clear filters</button>`; }
+function listEmpty(text, keys) { return `<div class="list-empty"><p>${esc(text)}</p>${clearFiltersButton(keys)}</div>`; }
+function downloadCsv(set) {
+  const csv = [set.headers].concat(set.rows).map((r) => r.map(csvCell).join(',')).join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = set.file + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  toast(set.file + '.csv downloaded (' + set.rows.length + ' rows).', 'good');
+}
+function printSet(set) {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.appendChild(frame);
+  const doc = frame.contentWindow.document;
+  const cell = (v) => esc(v === null || v === undefined ? '' : v);
+  doc.open();
+  doc.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(set.file) + '</title><style>body{font:12px system-ui,sans-serif;margin:24px;color:#111}h1{font-size:16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}th{background:#eee}</style></head><body><h1>' + esc(set.file) + ' (SAMPLE data)</h1><table><thead><tr>' + set.headers.map((h) => '<th>' + cell(h) + '</th>').join('') + '</tr></thead><tbody>' + set.rows.map((r) => '<tr>' + r.map((v) => '<td>' + cell(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></body></html>');
+  doc.close();
+  setTimeout(() => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { /* printing unavailable */ } setTimeout(() => frame.remove(), 1500); }, 100);
+  toast('Print view opened for ' + set.file + '.', 'good');
+}
+const FILTER_DEFAULTS = { borrowerSearch: '', borrowerStatus: 'all', appSearch: '', appStatus: 'all', itemAppSearch: '', itemAppStatus: 'all', paySearch: '', payStatus: 'all', auditSearch: '', notifSearch: '', notifRead: 'all' };
+document.addEventListener('click', (event) => {
+  const pg = event.target.closest('[data-page]');
+  if (pg && !pg.disabled) { pageState(pg.dataset.page).n += Number(pg.dataset.dir); render(); return; }
+  const ex = event.target.closest('[data-export]');
+  if (ex && exportSets[ex.dataset.export]) { downloadCsv(exportSets[ex.dataset.export]); return; }
+  const pr = event.target.closest('[data-print]');
+  if (pr && exportSets[pr.dataset.print]) { printSet(exportSets[pr.dataset.print]); return; }
+  const cl = event.target.closest('[data-clear]');
+  if (cl) { cl.dataset.clear.split(',').forEach((k) => { state.filters[k] = FILTER_DEFAULTS[k]; }); resetPages(); render(); }
+});
+document.addEventListener('change', (event) => {
+  const ps = event.target.closest('select[data-pagesize]');
+  if (ps) { const p = pageState(ps.dataset.pagesize); p.size = Number(ps.value); p.n = 1; render(); }
+});
+
 /* ---------- Borrowers ---------- */
 views.borrowers = () => {
   const all = Store.listBorrowers();
@@ -4525,8 +4680,10 @@ views.borrowers = () => {
     const matchS = state.filters.borrowerStatus === 'all' || b.status === state.filters.borrowerStatus;
     return matchQ && matchS;
   });
+  registerExport('borrowers', 'borrowers', ['borrower_id', 'name', 'email', 'phone', 'status', 'kyc_status', 'registered'], list.map((b) => [b.id, b.name, b.email, b.phone, b.status, b.kycStatus, b.registeredAt]));
+  const rows = pageSlice('borrowers', list);
   return `
-    ${pageHeader('Borrowers', 'Registrations made in the mobile app appear here immediately.')}
+    ${pageHeader('Borrowers', 'Registrations made in the mobile app appear here immediately.', `<button class="btn btn--primary btn--sm" type="button" data-nav="borrowerForm">Add borrower</button>`)}
     <div class="card">
       <div class="toolbar">
         <label class="field-inline grow">
@@ -4540,18 +4697,48 @@ views.borrowers = () => {
           </select>
         </label>
         <span class="small">${list.length} of ${all.length}</span>
+        ${exportButtons('borrowers')}
       </div>
       ${list.length ? `<div class="table-wrap"><table>
         <thead><tr><th>Borrower</th><th>Contact</th><th>Status</th><th>KYC</th><th>Registered</th><th></th></tr></thead>
-        <tbody>${list.map((b) => `<tr>
+        <tbody>${rows.map((b) => `<tr>
           <td><strong>${esc(b.name)}</strong><div class="tiny">${esc(b.id)}</div></td>
           <td>${esc(b.email)}<div class="tiny">${esc(b.phone)}</div></td>
           <td>${pill(b.status)}</td>
           <td>${kycPill(b.kycStatus)}</td>
           <td>${fmtDate(b.registeredAt)}</td>
-          <td><button class="btn btn--ghost btn--sm" type="button" data-nav="borrowerDetail" data-id="${esc(b.id)}">Open</button></td>
-        </tr>`).join('')}</tbody></table></div>` : emptyState('No borrowers match that filter.')}
+          <td><button class="btn btn--ghost btn--sm" type="button" data-nav="borrowerDetail" data-id="${esc(b.id)}">Open</button> <button class="btn btn--ghost btn--sm" type="button" data-nav="borrowerForm" data-id="${esc(b.id)}">Edit</button></td>
+        </tr>`).join('')}</tbody></table></div>${pager('borrowers', list.length)}` : listEmpty('No results. No borrowers match that filter.', ['borrowerSearch', 'borrowerStatus'])}
     </div>`;
+};
+
+views.borrowerForm = () => {
+  const b = state.borrowerId ? Store.getBorrower(state.borrowerId) : null;
+  return `
+    ${pageHeader(b ? 'Edit borrower' : 'Add borrower', b ? b.id : 'Registers a SAMPLE borrower. Use generic placeholder details only.')}
+    <div class="row-actions">${backButton('Borrowers', 'borrowers')}</div>
+    <section class="card">
+      <form data-form="borrower" data-id="${b ? esc(b.id) : ''}">
+        <div class="form-grid">
+          <label>Full name <input name="name" required value="${b ? esc(b.name) : ''}" placeholder="Sample Borrower 049"></label>
+          <label>Email <input name="email" type="email" required ${b ? 'readonly' : ''} value="${b ? esc(b.email) : ''}" placeholder="you@example.com"></label>
+          <label>Mobile number <input name="phone" required ${b ? 'readonly' : ''} value="${b ? esc(b.phone) : ''}" placeholder="+63 900 000 0001"></label>
+          <label>City <input name="address" value="${b ? esc(b.address) : ''}"></label>
+          <label>Employment <input name="employment" value="${b ? esc(b.employment) : ''}"></label>
+          <label>Monthly income (₱) <input name="monthlyIncome" type="number" min="0" step="any" value="${b ? b.monthlyIncome : 0}"></label>
+          <label>Account status
+            <select name="status">${['active', 'suspended', 'flagged'].map((v) => `<option value="${v}" ${b && b.status === v ? 'selected' : ''}>${titleCase(v)}</option>`).join('')}</select>
+          </label>
+          <label>KYC status
+            <select name="kyc">${['pending', 'verified', 'rejected'].map((v) => `<option value="${v}" ${(b ? b.kycStatus : 'pending') === v ? 'selected' : ''}>${titleCase(v)}</option>`).join('')}</select>
+          </label>
+        </div>
+        <div class="row-actions mt">
+          <button class="btn btn--primary" type="submit">${b ? 'Save changes' : 'Add borrower'}</button>
+          <button class="btn btn--ghost" type="button" data-nav="borrowers">Cancel</button>
+        </div>
+      </form>
+    </section>`;
 };
 
 views.borrowerDetail = () => {
@@ -4621,6 +4808,9 @@ function applicationsView(kind, title, sub) {
     const matchS = state.filters[statusKey] === 'all' || a.status === state.filters[statusKey];
     return matchQ && matchS;
   });
+  const pageKey = isItem ? 'installments' : 'applications';
+  registerExport(pageKey, pageKey, ['application_id', 'borrower_id', 'borrower', 'product', 'amount', 'term_months', 'status', 'submitted'], list.map((a) => [a.id, a.borrowerId, borrowerName(a.borrowerId), a.productSnapshot.name, a.amount, a.termMonths, a.status, a.createdAt]));
+  const rows = pageSlice(pageKey, list);
   const statuses = ['all', 'submitted', 'under_review', 'additional_documents', 'approved', 'rejected', 'cancelled', 'released'];
   return `
     ${pageHeader(title, sub)}
@@ -4635,10 +4825,11 @@ function applicationsView(kind, title, sub) {
           </select>
         </label>
         <span class="small">${list.length} of ${all.length}</span>
+        ${exportButtons(pageKey)}
       </div>
       ${list.length ? `<div class="table-wrap"><table>
         <thead><tr><th>Application</th><th>Borrower</th><th>Product</th><th>Amount</th><th>Term</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
-        <tbody>${list.map((a) => `<tr>
+        <tbody>${rows.map((a) => `<tr>
           <td><strong>${esc(a.id)}</strong></td>
           <td>${esc(borrowerName(a.borrowerId))}</td>
           <td>${esc(a.productSnapshot.name)}<div class="tiny">${esc(a.productSnapshot.code)}</div></td>
@@ -4647,7 +4838,7 @@ function applicationsView(kind, title, sub) {
           <td>${appPill(a.status)}${a.kind === 'item' && a.status === 'released' ? `<div class="tiny">${esc(titleCase(a.deliveryStatus))}</div>` : ''}</td>
           <td>${fmtDate(a.createdAt)}</td>
           <td><button class="btn btn--ghost btn--sm" type="button" data-nav="applicationDetail" data-id="${esc(a.id)}">Review</button></td>
-        </tr>`).join('')}</tbody></table></div>` : emptyState('No applications match that filter.')}
+        </tr>`).join('')}</tbody></table></div>${pager(pageKey, list.length)}` : listEmpty('No results. No applications match that filter.', [searchKey, statusKey])}
     </div>`;
 }
 views.applications = () => applicationsView('cash', 'Loan applications', 'Cash loan applications submitted from the mobile borrower app.');
@@ -4747,6 +4938,8 @@ views.payments = () => {
     const matchS = state.filters.payStatus === 'all' || t.status === state.filters.payStatus;
     return matchQ && matchS;
   });
+  registerExport('payments', 'payments', ['transaction_id', 'borrower_id', 'borrower', 'application_id', 'amount', 'channel', 'reference', 'status', 'submitted', 'verified'], list.map((t) => [t.id, t.borrowerId, borrowerName(t.borrowerId), t.applicationId, t.amount, t.channel, t.reference, t.status, t.submittedAt, t.verifiedAt || '']));
+  const rows = pageSlice('payments', list);
   const outstanding = released.reduce((sum, a) => sum + a.outstanding, 0);
   return `
     ${pageHeader('Payments', 'Simulated payments submitted in the mobile app. Verification is an admin decision.')}
@@ -4768,10 +4961,11 @@ views.payments = () => {
           </select>
         </label>
         <span class="small">${list.length} of ${all.length}</span>
+        ${exportButtons('payments', true)}
       </div>
       ${list.length ? `<div class="table-wrap"><table>
         <thead><tr><th>Transaction</th><th>Borrower</th><th>Application</th><th>Amount</th><th>Channel</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
-        <tbody>${list.map((t) => `<tr>
+        <tbody>${rows.map((t) => `<tr>
           <td><strong>${esc(t.id)}</strong><div class="tiny">${esc(t.reference)}</div></td>
           <td>${esc(borrowerName(t.borrowerId))}</td>
           <td>${esc(t.applicationId)}</td>
@@ -4780,7 +4974,7 @@ views.payments = () => {
           <td>${pill(t.status)}</td>
           <td>${fmtDate(t.submittedAt)}</td>
           <td><button class="btn btn--ghost btn--sm" type="button" data-nav="paymentDetail" data-id="${esc(t.id)}">Review</button></td>
-        </tr>`).join('')}</tbody></table></div>` : emptyState('No payments match that filter.')}
+        </tr>`).join('')}</tbody></table></div>${pager('payments', list.length)}` : listEmpty('No results. No payments match that filter.', ['paySearch', 'payStatus'])}
     </div>`;
 };
 
@@ -4964,11 +5158,33 @@ views.itemProductForm = () => {
 
 /* ---------- Notifications ---------- */
 views.notifications = () => {
-  const list = Store.listNotifications('admin');
+  const all = Store.listNotifications('admin');
+  const q = state.filters.notifSearch.trim().toLowerCase();
+  const list = all.filter((n) => {
+    const matchQ = !q || [n.id, n.title, n.body, n.applicationId, n.borrowerId].join(' ').toLowerCase().includes(q);
+    const matchR = state.filters.notifRead === 'all' || (state.filters.notifRead === 'unread' ? !n.read : n.read);
+    return matchQ && matchR;
+  });
+  registerExport('notifications', 'notifications', ['notification_id', 'title', 'message', 'application_id', 'borrower_id', 'read', 'created'], list.map((n) => [n.id, n.title, n.body, n.applicationId || '', n.borrowerId || '', n.read ? 'yes' : 'no', n.createdAt]));
+  const rows = pageSlice('notifications', list);
   return `
     ${pageHeader('Admin notifications', 'Raised by borrower activity in the mobile app.', `<button class="btn btn--ghost btn--sm" type="button" data-action="notif-read-all">Mark all as read</button>`)}
+    <div class="card">
+      <div class="toolbar">
+        <label class="field-inline grow"><span class="visually-hidden">Search notifications</span>
+          <input id="notif-search" type="search" placeholder="Search title, message, application or borrower" value="${esc(state.filters.notifSearch)}" data-filter="notifSearch">
+        </label>
+        <label class="field-inline"><span class="visually-hidden">Filter by read state</span>
+          <select id="notif-read" data-filter="notifRead">
+            ${[['all', 'All notifications'], ['unread', 'Unread'], ['read', 'Read']].map(([v, t]) => `<option value="${v}" ${state.filters.notifRead === v ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+        </label>
+        <span class="small">${list.length} of ${all.length}</span>
+        ${exportButtons('notifications')}
+      </div>
+    </div>
     <div class="stack">
-      ${list.length ? list.map((n) => `
+      ${list.length ? rows.map((n) => `
         <article class="card notif ${n.read ? '' : 'notif--unread'}">
           <div class="row-between"><strong>${esc(n.title)}</strong><span class="tiny">${esc(timeAgo(n.createdAt))}${n.read ? '' : ' · unread'}</span></div>
           <p class="small">${esc(n.body)}</p>
@@ -4977,7 +5193,7 @@ views.notifications = () => {
             ${n.borrowerId ? `<button class="btn btn--ghost btn--sm" type="button" data-action="notif-open-borrower" data-id="${esc(n.id)}" data-borrower="${esc(n.borrowerId)}">Open borrower</button>` : ''}
             ${n.read ? '' : `<button class="btn btn--ghost btn--sm" type="button" data-action="notif-read" data-id="${esc(n.id)}">Mark read</button>`}
           </div>
-        </article>`).join('') : emptyState('No admin notifications yet.')}
+        </article>`).join('') + pager('notifications', list.length) : listEmpty('No results. No notifications match that filter.', ['notifSearch', 'notifRead'])}
     </div>`;
 };
 
@@ -4986,6 +5202,8 @@ views.audit = () => {
   const q = state.filters.auditSearch.trim().toLowerCase();
   const all = Store.listAuditLog();
   const list = all.filter((a) => !q || [a.id, a.actor, a.action, a.entityId, a.details].join(' ').toLowerCase().includes(q));
+  registerExport('audit', 'audit-log', ['audit_id', 'when', 'actor', 'action', 'record_type', 'record_id', 'details'], list.map((a) => [a.id, a.at, a.actor, a.action, a.entityType, a.entityId, a.details]));
+  const rows = pageSlice('audit', list);
   return `
     ${pageHeader('Audit log', 'Every borrower and admin action recorded by the shared demo store.')}
     <div class="card">
@@ -4994,11 +5212,12 @@ views.audit = () => {
           <input id="audit-search" type="search" placeholder="Search actor, action, record or details" value="${esc(state.filters.auditSearch)}" data-filter="auditSearch">
         </label>
         <span class="small">${list.length} of ${all.length}</span>
+        ${exportButtons('audit', true)}
       </div>
       ${list.length ? `<div class="table-wrap"><table>
         <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
-        <tbody>${list.map((a) => `<tr><td class="nowrap">${fmtDateTime(a.at)}</td><td>${esc(a.actor)}</td><td><code>${esc(a.action)}</code></td><td>${esc(a.entityType)} · ${esc(a.entityId)}</td><td>${esc(a.details)}</td></tr>`).join('')}</tbody>
-      </table></div>` : emptyState('No audit entries match.')}
+        <tbody>${rows.map((a) => `<tr><td class="nowrap">${fmtDateTime(a.at)}</td><td>${esc(a.actor)}</td><td><code>${esc(a.action)}</code></td><td>${esc(a.entityType)} · ${esc(a.entityId)}</td><td>${esc(a.details)}</td></tr>`).join('')}</tbody>
+      </table></div>${pager('audit', list.length)}` : listEmpty('No results. No audit entries match.', ['auditSearch'])}
     </div>`;
 };
 
@@ -5040,7 +5259,7 @@ views.privacy = () => `
   ${pageHeader('Privacy', 'Data-subject request and breach-response steps (demo).')}
   <div class="row-actions">${backButton('More', 'more')}</div>
   <div class="grid">
-    <section class="card"><h2>Data-subject request</h2>${kv([['Request', 'Data access — Maria Dela Cruz'], ['Received', '13 May 2026'], ['SLA (placeholder)', '15 days, pending counsel'], ['Status', pill('resolved')]])}</section>
+    <section class="card"><h2>Data-subject request</h2>${kv([['Request', 'Data access — Sample Borrower 001'], ['Received', '13 May 2026'], ['SLA (placeholder)', '15 days, pending counsel'], ['Status', pill('resolved')]])}</section>
     <section class="card"><h2>Breach incident (demo)</h2>${kv([['Clock', '72 hours to notify'], ['Status', 'Tabletop exercise only'], ['Template', 'Available on request']])}<p class="small">Nothing real is involved. This is a demonstration placeholder.</p></section>
   </div>`;
 
@@ -5067,9 +5286,9 @@ views.pricing = () => {
 /* Admin-only demo lists (not shared with the mobile app)              */
 /* ------------------------------------------------------------------ */
 let complaints = [
-  { id: 'COMP-001', borrower: 'Maria Dela Cruz', subject: 'Delayed disbursement', status: 'open', date: '2026-05-12' },
-  { id: 'COMP-002', borrower: 'Juan Dela Cruz', subject: 'Incorrect fee', status: 'suspended', date: '2026-05-08' },
-  { id: 'COMP-003', borrower: 'Maria Santos', subject: 'Duplicate charge', status: 'resolved', date: '2026-05-01' }
+  { id: 'COMP-001', borrower: 'Sample Borrower 001', subject: 'Delayed disbursement', status: 'open', date: '2026-05-12' },
+  { id: 'COMP-002', borrower: 'Sample Borrower 002', subject: 'Incorrect fee', status: 'suspended', date: '2026-05-08' },
+  { id: 'COMP-003', borrower: 'Sample Borrower 003', subject: 'Duplicate charge', status: 'resolved', date: '2026-05-01' }
 ];
 
 /* ------------------------------------------------------------------ */
@@ -5296,6 +5515,20 @@ function updateCashCapPreview(form) {
 
 function handleForm(form) {
   switch (form.dataset.form) {
+    case 'borrower': {
+      const fd = new FormData(form);
+      const id = form.dataset.id;
+      const profile = { name: fd.get('name'), address: fd.get('address'), employment: fd.get('employment'), monthlyIncome: fd.get('monthlyIncome') };
+      const saved = run(() => {
+        let target = id ? Store.getBorrower(id) : Store.registerBorrower({ name: fd.get('name'), email: fd.get('email'), phone: fd.get('phone') });
+        Store.updateBorrowerProfile(target.id, profile);
+        if (target.status !== fd.get('status')) Store.setBorrowerStatus(target.id, fd.get('status'));
+        if (target.kycStatus !== fd.get('kyc')) Store.setBorrowerKyc(target.id, fd.get('kyc'));
+        return Store.getBorrower(target.id);
+      }, (b) => (id ? 'Borrower ' + b.id + ' updated.' : 'Borrower ' + b.id + ' added.'));
+      if (saved) navigate('borrowers');
+      return;
+    }
     case 'cash-product': {
       const fd = new FormData(form);
       const input = {
@@ -5350,12 +5583,13 @@ document.addEventListener('click', (event) => {
   if (nav) {
     const extra = {};
     if (nav.dataset.id) {
-      if (nav.dataset.nav === 'borrowerDetail') extra.borrowerId = nav.dataset.id;
+      if (nav.dataset.nav === 'borrowerDetail' || nav.dataset.nav === 'borrowerForm') extra.borrowerId = nav.dataset.id;
       else if (nav.dataset.nav === 'applicationDetail') extra.applicationId = nav.dataset.id;
       else if (nav.dataset.nav === 'paymentDetail') extra.transactionId = nav.dataset.id;
       else if (nav.dataset.nav === 'cashProductForm') extra.cashProductId = nav.dataset.id;
       else if (nav.dataset.nav === 'itemProductForm') extra.itemProductId = nav.dataset.id;
     }
+    if (nav.dataset.nav === 'borrowerForm' && !nav.dataset.id) extra.borrowerId = null;
     if (nav.dataset.nav === 'cashProductForm' && !nav.dataset.id) extra.cashProductId = null;
     if (nav.dataset.nav === 'itemProductForm' && !nav.dataset.id) { extra.itemProductId = null; extra.imageDraft = undefined; }
     if (nav.dataset.nav === 'itemProductForm' && nav.dataset.id) { extra.itemProductId = nav.dataset.id; extra.imageDraft = undefined; }
@@ -5391,6 +5625,7 @@ document.addEventListener('input', (event) => {
   const filter = event.target.closest('[data-filter]');
   if (filter) {
     state.filters[filter.dataset.filter] = filter.value;
+    resetPages();
     renderKeepFocus();
   }
 });
@@ -5408,6 +5643,7 @@ document.addEventListener('change', (event) => {
   const filter = event.target.closest('select[data-filter]');
   if (filter) {
     state.filters[filter.dataset.filter] = filter.value;
+    resetPages();
     render();
     return;
   }
