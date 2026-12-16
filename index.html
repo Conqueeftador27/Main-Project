@@ -4215,6 +4215,7 @@ function pctTrend(cur, prev) {
   if (prev === 0) return { dir: cur > 0 ? 'up' : 'flat', text: cur > 0 ? 'new' : '0%' };
   const pct = Math.round(((cur - prev) / prev) * 100);
   if (pct === 0) return { dir: 'flat', text: '0%' };
+  if (pct > 500) return { dir: 'up', text: 'new' };
   return { dir: pct > 0 ? 'up' : 'down', text: (pct > 0 ? '+' : '') + pct + '%' };
 }
 function trendBadge(trend) {
@@ -4454,8 +4455,6 @@ function dashboardData() {
 views.dashboard = () => {
   const d = dashboardData();
   const dash = state.dash;
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const trendTotals = d.trendSeries.map((s) => s.values.reduce((a, b) => a + b, 0));
   const collectedPct = d.collected + d.outstanding > 0 ? Math.round((d.collected / (d.collected + d.outstanding)) * 100) : 0;
   const sortArrow = (field) => dash.sort === field
@@ -4482,7 +4481,7 @@ views.dashboard = () => {
       <div>
         <p class="dash-kicker">${esc(fmtDate(new Date()))} · SAMPLE environment</p>
         <h1 data-focus tabindex="-1">Dashboard</h1>
-        <p class="small">${greeting}, Demo Admin. Here is what is happening across the marketplace.</p>
+        <p class="small">What is happening across the marketplace</p>
       </div>
       <div class="dash-controls">
         <label class="dash-control">Date range
@@ -4590,7 +4589,7 @@ views.help = () => `
   ${pageHeader('Help & support', 'Guidance for the connected borrower/admin SAMPLE demo.')}
   <div class="grid">
     <section class="card"><h2>Demo sign-in</h2>${kv([['Borrower OTP', '123456'], ['Borrower accounts', 'borrower001@example.com · borrower002@example.com · borrower003@example.com · borrower004@example.com (suspended)'], ['Admin', 'No sign-in in this static demo']])}</section>
-    <section class="card"><h2>Shared data</h2><p class="small">Both interfaces use the <code>localStorage</code> key <code>plm.demo.marketplace.v1</code> with cross-tab synchronization. Use “Reset demo data” to restore the sample dataset.</p><div class="row-actions mt"><button class="btn btn--ghost" type="button" data-action="reset-demo">Reset demo data</button></div></section>
+    <section class="card"><h2>Shared data</h2><p class="small">Both interfaces use the <code>localStorage</code> key <code>plm.demo.marketplace.v2</code> with cross-tab synchronization. Use “Reset demo data” to restore the sample dataset.</p><div class="row-actions mt"><button class="btn btn--ghost" type="button" data-action="reset-demo">Reset demo data</button></div></section>
   </div>`;
 
 views.settings = () => {
